@@ -976,6 +976,14 @@ def open_shift_day(on_date):
 def open_shift(shift_id):
     db = get_db()
     row = db.execute("SELECT shift_date FROM shift WHERE id = ? AND venue_id = ?", (shift_id, flask.g.venue["id"])).fetchone()
+    # Same rule as move_shift and delete_shift: recorded hours stay with the
+    # person who worked them. Opening a clocked shift used to blank its
+    # person, which dropped those hours out of Payroll without a word and
+    # handed the old clock-in to whoever claimed it (review, 26 November 2026).
+    if row is not None and db.execute("SELECT 1 FROM attendance WHERE shift_id = ?", (shift_id,)).fetchone():
+        flask.flash("That shift already has clock-in/out recorded, so it can't be marked as open — "
+                    "add a new shift for the cover instead.", "error")
+        return flask.redirect(flask.url_for("rota_grid.week", week=row["shift_date"]))
     db.execute(
         "UPDATE shift SET status = 'open', person_id = NULL WHERE id = ? AND venue_id = ?",
         (shift_id, flask.g.venue["id"]),

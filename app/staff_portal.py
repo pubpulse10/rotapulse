@@ -256,6 +256,14 @@ def clock_in(shift_id):
     if shift_row["shift_date"] != uk_today().isoformat():
         flask.flash("You can only clock in on the day of the shift itself.", "error")
         return flask.redirect(flask.url_for("staff_portal.shift_detail", shift_id=shift_id))
+    # Once only, like clock_out. A second tap (Back restores the old page with
+    # its Clock in button) used to overwrite the first clock-in time with
+    # "now" and reset a manager's approval — hours lost from Payroll (review,
+    # 26 November 2026).
+    already = db.execute("SELECT clock_in_at FROM attendance WHERE shift_id = ?", (shift_id,)).fetchone()
+    if already is not None and already["clock_in_at"] is not None:
+        flask.flash("You've already clocked in for this shift. Ask a manager if the time needs changing.", "error")
+        return flask.redirect(flask.url_for("staff_portal.shift_detail", shift_id=shift_id))
 
     form = flask.request.form
     lat = form.get("lat", type=float)

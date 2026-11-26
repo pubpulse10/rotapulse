@@ -224,3 +224,25 @@ def test_clock_out_with_no_location_data_flashes_not_confirmed(app, client, venu
     client.post(f"/v/{venue['slug']}/staff/shift/{shift_id}/clock-in", data={"lat": "52.6", "lng": "1.3"})
     resp = client.post(f"/v/{venue['slug']}/staff/shift/{shift_id}/clock-out", data={}, follow_redirects=True)
     assert b"location not confirmed" in resp.data
+
+
+def test_a_second_clock_in_does_not_overwrite_the_first(app, client, venue):
+    """A second tap on Clock in (Back restores the old page) used to replace
+    the recorded clock-in time with "now" and reset the approval -- hours
+    lost from Payroll (26 November 2026). Once only, like clock-out."""
+    person_id, _m, _e = create_active_staff(app, venue["id"])
+    shift_id = _create_shift_for(app, venue["id"], person_id)
+    login_as_person(client, person_id)
+    client.post(f"/v/{venue['slug']}/staff/shift/{shift_id}/clock-in", data={})
+    with app.app_context():
+        conn = db_module.get_db()
+        conn.execute("UPDATE attendance SET clock_in_at = '2026-01-01T08:55:00', approval_status = 'approved' "
+                     "WHERE shift_id = ?", (shift_id,))
+        conn.commit()
+
+    resp = client.post(f"/v/{venue['slug']}/staff/shift/{shift_id}/clock-in", data={}, follow_redirects=True)
+    assert "already clocked in" in resp.get_data(as_text=True)
+    with app.app_context():
+        row = db_module.get_db().execute(
+            "SELECT clock_in_at, approval_status FROM attendance WHERE shift_id = ?", (shift_id,)).fetchone()
+    assert row["clock_in_at"] == "2026-01-01T08:55:00" and row["approval_status"] == "approved"

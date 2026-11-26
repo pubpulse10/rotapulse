@@ -1097,3 +1097,25 @@ def test_a_shift_from_another_venue_cannot_be_deleted_or_stripped(app, client, v
         conn = db_module.get_db()
         assert conn.execute("SELECT 1 FROM shift WHERE id = ?", (shift_id,)).fetchone()
         assert conn.execute("SELECT 1 FROM attendance WHERE shift_id = ?", (shift_id,)).fetchone()
+
+
+def test_a_clocked_shift_cannot_be_marked_as_open(app, client, venue):
+    """Marking a worked shift as open blanked its person while the attendance
+    row stayed, so the hours vanished from Payroll and the next person to
+    claim it inherited the old clock-in (26 November 2026). Same rule as
+    move and delete."""
+    login_as_pub(client, venue["pub_id"])
+    person_id, _m, _e = create_active_staff(app, venue["id"], name="WentHomeIll")
+    shift_id = _create_shift(app, venue["id"], person_id, "2026-08-03")
+    with app.app_context():
+        conn = db_module.get_db()
+        conn.execute("INSERT INTO attendance (shift_id, clock_in_at) VALUES (?, '2026-08-03T09:00:00')", (shift_id,))
+        conn.commit()
+
+    panel = client.get(f"/v/{venue['slug']}/rota/cell/{person_id}/2026-08-03").get_data(as_text=True)
+    assert "Mark as open" not in panel
+    resp = client.post(f"/v/{venue['slug']}/rota/shift/{shift_id}/open", follow_redirects=True)
+    assert "can't be marked as open" in resp.get_data(as_text=True).replace("&#39;", "'")
+    with app.app_context():
+        row = db_module.get_db().execute("SELECT person_id, status FROM shift WHERE id = ?", (shift_id,)).fetchone()
+    assert row["person_id"] == person_id and row["status"] == "scheduled"
