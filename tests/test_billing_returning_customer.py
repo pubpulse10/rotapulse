@@ -86,15 +86,14 @@ def test_returning_venue_is_told_it_will_be_charged_and_checkout_agrees(app, cli
     _set(app, venue, plan="inactive", **ids)
     login_as_pub(client, venue["pub_id"])
     body = _page(client, venue)
-    if ids["stripe_subscription_id"]:
-        # With a surviving subscription id the page treats the venue as active
-        # (Change band); the plan chooser isn't shown, so there's no promise.
-        assert TRIAL_PROMISE not in body
-    else:
-        assert WELCOME_BACK in body
-        assert "VAT — cancel any time." in body
-        assert TRIAL_PROMISE not in body
-        assert "Subscribe now" in body
+    # A surviving subscription id used to make the page treat a cancelled
+    # venue as active ("Change band", which 500s on a cancelled subscription),
+    # leaving it no way back in (26 November 2026). Both cases now read the same.
+    assert WELCOME_BACK in body
+    assert "VAT — cancel any time." in body
+    assert TRIAL_PROMISE not in body
+    assert "Subscribe now" in body
+    assert "Change band" not in body
     assert "Start free trial" not in body
     assert _checkout_trial_days(client, venue, monkeypatch) is None
 

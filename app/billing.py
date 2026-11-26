@@ -309,6 +309,13 @@ def current_venue_plan(venue_id: int) -> str:
     return "active" if row["plan"] == "active" else "inactive"
 
 
+def has_live_subscription(row) -> bool:
+    """True only while there is a subscription to change. The stored id alone
+    doesn't say so -- it survives a cancellation on purpose (see
+    is_returning_customer)."""
+    return bool(row and row["plan"] == "active" and row["stripe_subscription_id"])
+
+
 def is_returning_customer(row) -> bool:
     """True for a venue that has been through Checkout before, and so gets no
     second free trial. Tests both ids: _forget_deleted_customer() nulls the
@@ -649,11 +656,16 @@ def change_band():
     if not new_price:
         flash(band_contact_message(band), "error")
         return redirect(url_for("billing.subscription"))
-    stripe.Subscription.modify(
-        sub["stripe_subscription_id"],
-        items=[{"id": sub["stripe_subscription_item_id"], "price": new_price, "quantity": 1}],
-        proration_behavior="always_invoice",
-    )
+    try:
+        stripe.Subscription.modify(
+            sub["stripe_subscription_id"],
+            items=[{"id": sub["stripe_subscription_item_id"], "price": new_price, "quantity": 1}],
+            proration_behavior="always_invoice",
+        )
+    except stripe.error.StripeError:
+        logger.exception("change_band: Stripe refused the change for venue %s", venue["id"])
+        flash("We couldn't change your band just now. Please try again, or contact us if it keeps happening.", "error")
+        return redirect(url_for("billing.subscription"))
     db.execute("UPDATE rota_subscription SET current_tier = ? WHERE venue_id = ?", (band, venue["id"]))
     db.commit()
     flash("Band updated — we've settled the difference for the rest of this month pro rata.")
@@ -841,7 +853,11 @@ def subscription():
         bands=bands,
         max_staff=config.MAX_BILLABLE_STAFF,
         poa_email=config.POA_CONTACT_EMAIL,
-        active=bool(sub and sub["stripe_subscription_id"]),
+        # Not the id alone: it is kept after a cancellation, which left a
+        # cancelled venue looking at "Change band" (a 500) with no way to
+        # subscribe again -- the "cancelled venue still looks subscribed"
+        # report. Same test as the second-subscription guard in upgrade().
+        active=has_live_subscription(sub),
         # Billing works as soon as band 1 has a price. Requiring EVERY band
         # meant one unconfigured band (band 5, Nov 2026) switched subscribing
         # off for every venue; an unpriced band is now shown as "contact us".
