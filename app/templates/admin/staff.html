@@ -14,12 +14,14 @@
     {% endif %}
   </p>
   <table>
-    <tr><th>Name</th><th>Job role</th><th>Permission</th><th>Status</th><th>Pay rate</th><th></th><th></th></tr>
+    <tr><th>Name</th>{% if hrpulse_linked %}<th>Apps</th>{% endif %}<th>Job role</th><th>Permission</th><th>Status</th><th>Pay rate</th><th></th><th></th></tr>
     {% for member in staff %}
       <tr>
         <td>
           {{ member['name'] }}
-          {% if hrpulse_linked %}
+        </td>
+        {% if hrpulse_linked %}
+        <td>
             {% if member['hr_link_status'] == 'both' %}
               <span class="badge badge-on-track" title="This person is in RotaPulse and HR-Pulse">In both</span>
             {% elif member['hr_link_status'] == 'rota_only' %}
@@ -27,8 +29,8 @@
             {% else %}
               <span class="badge badge-changed" title="Nobody has said yet whether this person is also in HR-Pulse">Not placed yet</span>
             {% endif %}
-          {% endif %}
         </td>
+        {% endif %}
         <td>{{ member['role_name'] or '—' }}</td>
         <td>{{ member['permission_label'] }}</td>
         <td>
