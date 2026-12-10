@@ -85,6 +85,12 @@ PUBPULSE_HUB_URL = os.environ.get("PUBPULSE_HUB_URL", "https://app.pubpulse.co.u
 # /internal/pubs/<pub_id>/referral to tag this app's Stripe Customer (see
 # app/billing.py:apply_referral_metadata).
 PRICEPULSE_INTERNAL_URL = os.environ.get("PRICEPULSE_INTERNAL_URL", "https://pricepulse.pubpulse.co.uk")
+# HR-Pulse, for the HR-Pulse link (app/hrpulse_link.py): the "something
+# changed" poke and the Unlink button call {HRPULSE_INTERNAL_URL}/internal/link/*
+# with INTERNAL_API_SECRET. No default on purpose: unset, the poke does
+# nothing (HR-Pulse's hourly reconcile still heals) and Unlink says it
+# couldn't reach HR-Pulse.
+HRPULSE_INTERNAL_URL = (os.environ.get("HRPULSE_INTERNAL_URL") or "").rstrip("/")
 # Where a family-admin support session goes to sign out. The session key it
 # clears (pricepulse_admin) is set by PricePulse and shared across the whole
 # family on the .pubpulse.co.uk cookie, so only PricePulse can clear it --

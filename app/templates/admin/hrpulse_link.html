@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Link with HR-Pulse — RotaPulse{% endblock %}
+{% block content %}
+{# Settings -> Link with HR-Pulse (app/hrpulse_link.py, admin_config.hrpulse_link).
+   Linking is started from HR-Pulse; this page says where things stand and lets
+   the owner unlink. Wording of the mode matches HR-Pulse's own pill. #}
+<div class="panel pp-link-card">
+  {% if can_act %}<p class="hint"><a href="{{ url_for('admin_config.settings') }}">‹ Settings</a></p>{% endif %}
+  <h1>Link with HR-Pulse</h1>
+  <span class="pp-link pp-link-{{ tone }}">{{ label }}</span>
+  <dl class="link-facts">
+    <dt>Last sync</dt>
+    <dd>{{ synced_at or 'Not synced yet' }}</dd>
+    {% if error %}
+      <dt>Needs attention</dt>
+      <dd>{{ error }}</dd>
+    {% endif %}
+    {% if mode in ['linked', 'paused', 'attention'] %}
+      <dt>Staff</dt>
+      <dd>{{ counts['both'] }} in both, {{ counts['rota_only'] }} rota only{% if counts[None] %}, {{ counts[None] }} not placed yet{% endif %}</dd>
+    {% endif %}
+  </dl>
+</div>
+
+<div class="panel">
+  <h2>How linking works</h2>
+  <p>
+    Linking is started from HR-Pulse.
+    {% if hr_link_url %}<a href="{{ hr_link_url }}">Open HR-Pulse's link page</a>{% endif %}
+  </p>
+  {% if mode in ['linked', 'paused', 'attention'] %}
+    <p class="hint">
+      Holiday booked and approved here also shows in HR-Pulse, where the long-term record is kept.
+      For now, staff details are matched between the two apps but are still edited in each app separately.
+    </p>
+  {% elif mode == 'linking' %}
+    <p class="hint">Someone has started linking in HR-Pulse. Nothing is shared until they confirm it there.</p>
+  {% endif %}
+</div>
+
+{% if mode == 'standalone' and can_act %}
+<div class="panel">
+  <h2>Add HR-Pulse</h2>
+  <p>HR-Pulse keeps your staff records, documents and right-to-work checks. Linked with RotaPulse:</p>
+  <ul>
+    <li>Holiday booked here goes straight into each person's HR-Pulse record.</li>
+    <li>Each person is the same person in both apps, so nothing is typed twice.</li>
+    <li>Take both as the Staff Suite and save 25% on each.</li>
+  </ul>
+  <a class="btn-primary" href="{{ hub_url }}">Add HR-Pulse</a>
+</div>
+{% endif %}
+
+{% if mode in ['linked', 'paused', 'attention', 'linking'] %}
+<div class="panel">
+  <h2>Unlink</h2>
+  {% if can_act %}
+    <p class="hint">Both apps go back to working on their own and keep everything they hold now. You can link again later from HR-Pulse.</p>
+    <form method="post" action="{{ url_for('admin_config.hrpulse_unlink') }}"
+          data-confirm="Unlink RotaPulse from HR-Pulse? Both apps keep everything they hold now: HR-Pulse keeps its copies of holiday, and RotaPulse keeps its staff and leave. Nothing is deleted, and holiday booked here will stop showing in HR-Pulse."
+          onsubmit="return confirm(this.dataset.confirm);">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-secondary">Unlink</button>
+    </form>
+  {% else %}
+    <p class="hint">Only the account owner can unlink.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -128,6 +128,22 @@ def create_app():
             return {"pending_staff_approvals": 0}
 
     @app.context_processor
+    def _inject_hrpulse_pill():
+        """The HR-Pulse link mode pill beside the identity chip
+        (app/hrpulse_link.py). Owner and Managers only; a failure hides the
+        pill rather than the page."""
+        try:
+            levels = flask.g.get("permission_levels") or set()
+            venue = flask.g.get("venue")
+            if not venue or not (levels & {"app_admin", "rota_admin"}):
+                return {"hrpulse_pill": None}
+            from app import hrpulse_link
+            from app.db import get_db
+            return {"hrpulse_pill": hrpulse_link.pill_for(hrpulse_link.link_row(get_db(), venue["id"]), levels)}
+        except Exception:
+            return {"hrpulse_pill": None}
+
+    @app.context_processor
     def _inject_whoami():
         # Renders on every page, error pages included, so a failure in here
         # must not take a 500 page down with it — the chip just doesn't show.
@@ -173,7 +189,8 @@ def create_app():
             return "leave"
         if endpoint.startswith("rota_grid."):
             return "rota"
-        if endpoint == "admin_config.settings":
+        if endpoint in ("admin_config.settings", "admin_config.hrpulse_link",
+                        "admin_config.hrpulse_unlink"):
             return "settings"
         if endpoint.startswith("admin_config."):
             return "staff"

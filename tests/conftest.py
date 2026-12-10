@@ -167,3 +167,17 @@ def login_as_person(client, person_id):
     with client.session_transaction() as sess:
         sess["rotapulse_person_id"] = person_id
         sess.pop("pub_id", None)
+
+
+@pytest.fixture(autouse=True)
+def no_real_hrpulse_calls(monkeypatch):
+    """The HR-Pulse link's poke and Unlink (app/hrpulse_link.py) must never
+    reach a real HR-Pulse from a test, whatever HRPULSE_INTERNAL_URL the
+    environment running the suite has set. tests/test_hrpulse_link.py
+    replaces this where it needs an answer."""
+    from app import hrpulse_link
+
+    def refuse(path, payload):
+        raise RuntimeError("no HR-Pulse in tests")
+
+    monkeypatch.setattr(hrpulse_link, "_post", refuse)

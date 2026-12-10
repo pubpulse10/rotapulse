@@ -12,13 +12,19 @@ bearer-secret way as the sibling apps' existing /internal/* calls.
 """
 
 import hmac
+import json
+from datetime import date, datetime, timezone
 
 from flask import Blueprint, jsonify, request
 
 from app import config, notifications
-from app.billing import cancel_subscriptions_for_pub, enforce_band, has_staff_detail, set_comp, staff_cap_message, staff_cap_reached
+from app.billing import (cancel_subscriptions_for_pub, count_billable_staff, current_venue_plan,
+                         effective_max_staff, enforce_band, has_staff_detail, set_comp, staff_cap_message,
+                         staff_cap_reached)
 from app.db import get_db, get_app_id, delete_venue_by_pub_id
 from app.extensions import limiter
+from app.leave import (allowance_for, carried_over_days, count_days, holiday_year_bounds, leave_applies,
+                       usual_daily_hours)
 from app.notification_settings import check_missed_clock_ins, check_missed_clock_outs, remind_staff_to_clock_in
 from app.uk_time import uk_now
 from app.venues import create_venue
@@ -347,3 +353,572 @@ def notify_status():
         "twilio": notifications.check_twilio() if request.args.get("probe") != "0" else None,
         "recent": notifications.recent_attempts(),
     })
+
+
+# --------------------------------------------------------------------------- #
+# HR-Pulse link, Phase 1 (hrpulse docs/rotapulse-link-brief.md section 11 —
+# the contract is fixed and shared with HR-Pulse: don't change paths, field
+# names or meanings here without changing HR-Pulse in step). HR-Pulse drives;
+# these four only answer it. The outbound poke and Unlink live in
+# app/hrpulse_link.py.
+# --------------------------------------------------------------------------- #
+
+LINK_STATUSES = ("both", "rota_only")
+LEAVE_IN_TYPES = ("paid", "unpaid")
+PERSON_UPDATE_FIELDS = ("name", "email", "mobile", "date_of_birth")
+DETAIL_UPDATE_FIELDS = ("start_date", "home_address")
+COPIED_LEAVE_NOTE = "Copied from HR-Pulse when linking"
+
+
+class _BadPlan(Exception):
+    """A plan that can't be applied as sent: 400, nothing written."""
+
+    def __init__(self, message, **extra):
+        super().__init__(message)
+        self.body = {"error": message, **extra}
+
+
+def _iso_date(value, field, required=True):
+    if value in (None, ""):
+        if required:
+            raise _BadPlan(f"{field} is required")
+        return None
+    try:
+        return date.fromisoformat(str(value)).isoformat()
+    except ValueError:
+        raise _BadPlan(f"{field} must be YYYY-MM-DD")
+
+
+def _mmdd(value):
+    try:
+        month, day = (int(part) for part in str(value).split("-"))
+        date(2024, month, day)   # a leap year, so 02-29 is allowed
+    except (ValueError, TypeError):
+        raise _BadPlan("holiday_year_start must be MM-DD")
+    return f"{month:02d}-{day:02d}"
+
+
+def _number(value, field):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        raise _BadPlan(f"{field} must be a number")
+    if number < 0:
+        raise _BadPlan(f"{field} can't be negative")
+    return number
+
+
+def _int_or_none(value, field):
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise _BadPlan(f"{field} must be an integer")
+    return value
+
+
+def _list_of_dicts(data, key):
+    value = data.get(key) or []
+    if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
+        raise _BadPlan(f"{key} must be a list of objects")
+    return value
+
+
+def _clean_email(value):
+    return (value or "").strip().lower() or None
+
+
+def _clean_text(value):
+    return (str(value).strip() or None) if value is not None else None
+
+
+def _link_venue(db, pub_id, venue_id):
+    return db.execute("SELECT * FROM venue WHERE id = ? AND pub_id = ?", (venue_id, pub_id)).fetchone()
+
+
+def _ensure_settings_row(db, venue_id):
+    db.execute("INSERT OR IGNORE INTO venue_settings (venue_id) VALUES (?)", (venue_id,))
+
+
+@internal_bp.route("/link/status", methods=["GET"])
+@limiter.limit("60 per minute")
+def link_status():
+    """Which venues this pub has here, and whether each one has access under
+    RotaPulse billing (paid, card trial or comped) — the same check that
+    locks a venue's screens (billing.current_venue_plan)."""
+    if not _authorized():
+        return jsonify({"error": "unauthorized"}), 401
+    pub_id = request.args.get("pub_id", type=int)
+    if pub_id is None:
+        return jsonify({"error": "pub_id is required"}), 400
+    rows = get_db().execute("SELECT id, name FROM venue WHERE pub_id = ? ORDER BY id", (pub_id,)).fetchall()
+    return jsonify({"venues": [
+        {"venue_id": row["id"], "name": row["name"], "active": current_venue_plan(row["id"]) == "active"}
+        for row in rows
+    ]})
+
+
+@internal_bp.route("/link/snapshot", methods=["GET"])
+@limiter.limit("60 per minute")
+def link_snapshot():
+    """Everything HR-Pulse needs to match people and bring holiday together.
+    Allowance and carry-over come from the same functions the Leave screens
+    use (app/leave.py), for the holiday year today falls in. Erased people are
+    left out, with their leave."""
+    if not _authorized():
+        return jsonify({"error": "unauthorized"}), 401
+    pub_id = request.args.get("pub_id", type=int)
+    venue_id = request.args.get("venue_id", type=int)
+    if pub_id is None or venue_id is None:
+        return jsonify({"error": "pub_id and venue_id are required"}), 400
+    db = get_db()
+    venue = _link_venue(db, pub_id, venue_id)
+    if venue is None:
+        return jsonify({"error": "not_found"}), 404
+
+    settings = db.execute("SELECT * FROM venue_settings WHERE venue_id = ?", (venue_id,)).fetchone()
+    year_start, year_end = holiday_year_bounds(settings["holiday_year_start_date"] if settings else None)
+
+    rows = db.execute(
+        """SELECT venue_membership.id AS membership_id, venue_membership.status,
+                  venue_membership.hr_link_status, venue_membership.hrpulse_person_id,
+                  person.id AS person_id, person.name, person.email, person.mobile,
+                  person.date_of_birth, person.pub_id AS owner_pub_id,
+                  rota_staff_detail.venue_membership_id AS detail_id
+           FROM venue_membership
+           JOIN person ON person.id = venue_membership.person_id
+           LEFT JOIN rota_staff_detail ON rota_staff_detail.venue_membership_id = venue_membership.id
+           WHERE venue_membership.venue_id = ? AND person.erased_at IS NULL
+           ORDER BY person.name""",
+        (venue_id,),
+    ).fetchall()
+    members, availability_by_membership = [], {}
+    for row in rows:
+        detail = None
+        if row["detail_id"] is not None:
+            detail = db.execute("SELECT * FROM rota_staff_detail WHERE venue_membership_id = ?",
+                                (row["membership_id"],)).fetchone()
+        availability_by_membership[row["membership_id"]] = detail["availability"] if detail else None
+        off = not leave_applies(detail)
+        allowance = None if off else allowance_for(detail, settings, year_start, year_end)["days"]
+        members.append({
+            "membership_id": row["membership_id"],
+            "person_id": row["person_id"],
+            "name": row["name"],
+            "email": row["email"],
+            "mobile": row["mobile"],
+            "date_of_birth": row["date_of_birth"],
+            "start_date": detail["start_date"] if detail else None,
+            "home_address": detail["home_address"] if detail else None,
+            "hourly_pay_rate": float(detail["hourly_pay_rate"]) if detail and detail["hourly_pay_rate"] is not None else None,
+            "status": "left" if row["status"] == "left" else "active",
+            "is_owner": row["owner_pub_id"] is not None,
+            "hr_link_status": row["hr_link_status"],
+            "hrpulse_person_id": row["hrpulse_person_id"],
+            "leave_off": off,
+            "allowance_days": None if allowance is None else float(allowance),
+            "allowance_is_override": bool(detail is not None and detail["allowance_days"] is not None),
+            "carried_over_days": carried_over_days(db, row["membership_id"], year_start),
+        })
+
+    leave_rows = db.execute(
+        """SELECT leave_request.*, venue_membership.id AS membership_id
+           FROM leave_request
+           JOIN venue_membership ON venue_membership.person_id = leave_request.person_id
+               AND venue_membership.venue_id = leave_request.venue_id
+           JOIN person ON person.id = leave_request.person_id
+           WHERE leave_request.venue_id = ? AND leave_request.status = 'approved'
+             AND person.erased_at IS NULL
+           ORDER BY leave_request.start_date, leave_request.id""",
+        (venue_id,),
+    ).fetchall()
+    leave = []
+    for row in leave_rows:
+        days = row["days_counted"]
+        if days is None:
+            # Approved before counts were frozen, or nobody's working days are
+            # set: counted live, as leave.leave_days_in_window does, where an
+            # uncountable booking is nought.
+            days = count_days(availability_by_membership.get(row["membership_id"]),
+                              row["start_date"], row["end_date"],
+                              row["start_portion"] or "full", row["end_portion"] or "full") or 0.0
+        leave.append({
+            "leave_id": row["id"],
+            "membership_id": row["membership_id"],
+            "start_date": row["start_date"],
+            "end_date": row["end_date"],
+            "leave_type": row["leave_type"] or "paid",
+            "days": float(days),
+        })
+
+    return jsonify({
+        "venue_id": venue_id,
+        "name": venue["name"],
+        "active": current_venue_plan(venue_id) == "active",
+        "holiday_year_start": f"{year_start.month:02d}-{year_start.day:02d}",
+        "year_start": year_start.isoformat(),
+        "leave_figures_provisional": bool(settings["leave_figures_provisional"]) if settings else False,
+        "members": members,
+        "leave": leave,
+    })
+
+
+def _log_change(db, plan_id, membership_id, field, old, new):
+    old_s = None if old is None else str(old)
+    new_s = None if new is None else str(new)
+    if old_s == new_s:
+        return False
+    db.execute(
+        """INSERT INTO hrpulse_link_change (plan_id, membership_id, field, old_value, new_value)
+           VALUES (?, ?, ?, ?, ?)""",
+        (plan_id, membership_id, field, old_s, new_s),
+    )
+    return True
+
+
+def _validate_plan(db, data, venue_id):
+    """Everything that can be refused is refused here, before a single write."""
+    holiday_year_start = _mmdd(data.get("holiday_year_start"))
+    company_id = _int_or_none(data.get("company_id"), "company_id")
+    memberships = {
+        row["id"]: row for row in db.execute(
+            """SELECT venue_membership.*, person.pub_id AS owner_pub_id FROM venue_membership
+               JOIN person ON person.id = venue_membership.person_id
+               WHERE venue_membership.venue_id = ?""", (venue_id,)).fetchall()
+    }
+
+    members = []
+    for item in _list_of_dicts(data, "members"):
+        membership_id = item.get("membership_id")
+        if membership_id not in memberships:
+            raise _BadPlan("membership_not_in_venue", membership_id=membership_id)
+        status = item.get("hr_link_status")
+        if status not in LINK_STATUSES:
+            raise _BadPlan("hr_link_status must be 'both' or 'rota_only'", membership_id=membership_id)
+        updates = item.get("updates") or {}
+        if not isinstance(updates, dict):
+            raise _BadPlan("updates must be an object", membership_id=membership_id)
+        clean = {}
+        for key, value in updates.items():
+            if key == "name":
+                if not _clean_text(value):
+                    raise _BadPlan("name can't be blank", membership_id=membership_id)
+                clean[key] = _clean_text(value)
+            elif key == "email":
+                clean[key] = _clean_email(value)
+            elif key in ("date_of_birth", "start_date"):
+                clean[key] = _iso_date(value, key, required=False)
+            elif key in ("mobile", "home_address"):
+                clean[key] = _clean_text(value)
+            else:
+                raise _BadPlan(f"unknown update field {key}", membership_id=membership_id)
+        entry = {
+            "membership": memberships[membership_id],
+            "hr_link_status": status,
+            "hrpulse_person_id": _int_or_none(item.get("hrpulse_person_id"), "hrpulse_person_id"),
+            "updates": clean,
+        }
+        if "allowance_days" in item:
+            entry["allowance_days"] = (None if item["allowance_days"] is None
+                                       else _number(item["allowance_days"], "allowance_days"))
+        members.append(entry)
+
+    creates = []
+    for item in _list_of_dicts(data, "create"):
+        hr_id = _int_or_none(item.get("hrpulse_person_id"), "hrpulse_person_id")
+        if hr_id is None:
+            raise _BadPlan("create needs hrpulse_person_id")
+        name = _clean_text(item.get("name"))
+        if not name:
+            raise _BadPlan("create needs a name", hrpulse_person_id=hr_id)
+        creates.append({
+            "hrpulse_person_id": hr_id, "name": name,
+            "email": _clean_email(item.get("email")),
+            "mobile": _clean_text(item.get("mobile")),
+            "date_of_birth": _iso_date(item.get("date_of_birth"), "date_of_birth", required=False),
+            "start_date": _iso_date(item.get("start_date"), "start_date", required=False),
+            "home_address": _clean_text(item.get("home_address")),
+        })
+
+    leave_in = []
+    for item in _list_of_dicts(data, "leave_in"):
+        ref = item.get("ref")
+        if not isinstance(ref, str) or not ref:
+            raise _BadPlan("leave_in needs a ref")
+        membership_id = item.get("membership_id")
+        hr_id = _int_or_none(item.get("hrpulse_person_id"), "hrpulse_person_id")
+        if membership_id is not None and membership_id not in memberships:
+            raise _BadPlan("membership_not_in_venue", membership_id=membership_id, ref=ref)
+        if membership_id is None and hr_id is None:
+            raise _BadPlan("leave_in needs membership_id or hrpulse_person_id", ref=ref)
+        start = _iso_date(item.get("start_date"), "start_date")
+        end = _iso_date(item.get("end_date"), "end_date")
+        if end < start:
+            raise _BadPlan("end_date is before start_date", ref=ref)
+        if item.get("leave_type") not in LEAVE_IN_TYPES:
+            raise _BadPlan("leave_type must be 'paid' or 'unpaid'", ref=ref)
+        leave_in.append({
+            "ref": ref, "membership_id": membership_id, "hrpulse_person_id": hr_id,
+            "start_date": start, "end_date": end, "leave_type": item["leave_type"],
+            "days": _number(item.get("days"), "days"),
+        })
+
+    return {
+        "holiday_year_start": holiday_year_start, "company_id": company_id,
+        "hr_link_url": _clean_text(data.get("hr_link_url")),
+        "members": members, "creates": creates, "leave_in": leave_in,
+    }
+
+
+def _detail_writable(db, membership):
+    """(has_row, would_become_billable_if_created). Start date, address and an
+    allowance override live on rota_staff_detail, and creating that row makes
+    an active member billable (billing.count_billable_staff)."""
+    has_row = has_staff_detail(db, membership["id"])
+    if has_row:
+        return True, False
+    active_access = db.execute(
+        """SELECT 1 FROM app_access WHERE venue_membership_id = ? AND status = 'active'
+           AND app_id = (SELECT id FROM app WHERE key = 'rotapulse')""",
+        (membership["id"],)).fetchone()
+    return False, bool(membership["status"] == "active" and active_access)
+
+
+@internal_bp.route("/link/apply", methods=["POST"])
+@limiter.limit("30 per minute")
+def link_apply():
+    """The HR-Pulse wizard's Confirm: RotaPulse's half of the plan, in ONE
+    transaction, idempotent on plan_id (a repeat returns the stored response
+    and writes nothing). Every value it overwrites goes to hrpulse_link_change.
+
+    People it creates are left 'invited' with NO invite sent and no token
+    issued: they show on the Staff page as "Not invited yet" with a Send
+    invite button (resend_invite, which issues a fresh token), because
+    HR-Pulse usually adds people weeks before they start."""
+    if not _authorized():
+        return jsonify({"error": "unauthorized"}), 401
+    data = request.get_json(silent=True) or {}
+    pub_id, venue_id, plan_id = data.get("pub_id"), data.get("venue_id"), data.get("plan_id")
+    if pub_id is None or venue_id is None or not isinstance(plan_id, str) or not plan_id:
+        return jsonify({"error": "pub_id, venue_id and plan_id are required"}), 400
+
+    db = get_db()
+    done = db.execute("SELECT response FROM hrpulse_link_apply WHERE plan_id = ?", (plan_id,)).fetchone()
+    if done is not None:
+        return jsonify(json.loads(done["response"]))
+
+    venue = _link_venue(db, pub_id, venue_id)
+    if venue is None:
+        return jsonify({"error": "not_found"}), 404
+
+    try:
+        plan = _validate_plan(db, data, venue_id)
+    except _BadPlan as bad:
+        return jsonify(bad.body), 400
+
+    # Who would become billable: everyone created (mirrors create_staff, which
+    # refuses an invite at the cap though the invite isn't billable yet), plus
+    # any active member whose staff record this plan has to create.
+    detail_plan = {}
+    newly_billable = len(plan["creates"])
+    for entry in plan["members"]:
+        membership = entry["membership"]
+        needs_detail = ("allowance_days" in entry
+                        or any(k in entry["updates"] for k in DETAIL_UPDATE_FIELDS))
+        has_row, would_bill = _detail_writable(db, membership)
+        # The owner's own record is never created here: it would make the
+        # owner billable staff, which no plan screen says it will.
+        create_row = needs_detail and not has_row and membership["owner_pub_id"] is None
+        detail_plan[membership["id"]] = (has_row, create_row)
+        if create_row and would_bill:
+            newly_billable += 1
+    if newly_billable and count_billable_staff(venue_id) + newly_billable > effective_max_staff():
+        return jsonify({"error": "staff_cap", "message": staff_cap_message()}), 409
+
+    try:
+        response = _apply_plan(db, venue_id, plan_id, plan, detail_plan)
+    except _BadPlan as bad:
+        db.rollback()
+        return jsonify(bad.body), 400
+    except Exception:
+        db.rollback()
+        raise
+    db.execute("INSERT INTO hrpulse_link_apply (plan_id, venue_id, response) VALUES (?, ?, ?)",
+               (plan_id, venue_id, json.dumps(response)))
+    db.commit()
+    enforce_band(venue_id)
+    return jsonify(response)
+
+
+def _apply_plan(db, venue_id, plan_id, plan, detail_plan):
+    app_id = get_app_id(db, "rotapulse")
+
+    for entry in plan["members"]:
+        membership = entry["membership"]
+        mid = membership["id"]
+        person = db.execute("SELECT * FROM person WHERE id = ?", (membership["person_id"],)).fetchone()
+        for field in PERSON_UPDATE_FIELDS:
+            if field in entry["updates"]:
+                new = entry["updates"][field]
+                if _log_change(db, plan_id, mid, field, person[field], new):
+                    db.execute(f"UPDATE person SET {field} = ? WHERE id = ?", (new, person["id"]))
+
+        detail_fields = {k: entry["updates"][k] for k in DETAIL_UPDATE_FIELDS if k in entry["updates"]}
+        if "allowance_days" in entry:
+            detail_fields["allowance_days"] = entry["allowance_days"]
+        has_row, create_row = detail_plan[mid]
+        if detail_fields and (has_row or create_row):
+            if not has_row:
+                db.execute("INSERT INTO rota_staff_detail (venue_membership_id) VALUES (?)", (mid,))
+            detail = db.execute("SELECT * FROM rota_staff_detail WHERE venue_membership_id = ?",
+                                (mid,)).fetchone()
+            for field, new in detail_fields.items():
+                if _log_change(db, plan_id, mid, field, detail[field], new):
+                    db.execute(f"UPDATE rota_staff_detail SET {field} = ? WHERE venue_membership_id = ?",
+                               (new, mid))
+        elif detail_fields:
+            # The owner with no staff record: kept on file, not applied.
+            for field, new in detail_fields.items():
+                _log_change(db, plan_id, mid, f"{field} (not applied: owner has no staff record)", None, new)
+
+        new_hr_id = entry["hrpulse_person_id"] if entry["hrpulse_person_id"] is not None \
+            else membership["hrpulse_person_id"]
+        _log_change(db, plan_id, mid, "hr_link_status", membership["hr_link_status"], entry["hr_link_status"])
+        _log_change(db, plan_id, mid, "hrpulse_person_id", membership["hrpulse_person_id"], new_hr_id)
+        db.execute("UPDATE venue_membership SET hr_link_status = ?, hrpulse_person_id = ? WHERE id = ?",
+                   (entry["hr_link_status"], new_hr_id, mid))
+
+    created = []
+    for item in plan["creates"]:
+        existing = db.execute(
+            "SELECT id, person_id FROM venue_membership WHERE venue_id = ? AND hrpulse_person_id = ?",
+            (venue_id, item["hrpulse_person_id"])).fetchone()
+        if existing is not None:
+            # Already here from an earlier plan: never a second record.
+            created.append({"hrpulse_person_id": item["hrpulse_person_id"],
+                            "membership_id": existing["id"], "person_id": existing["person_id"]})
+            continue
+        person_id = db.execute(
+            "INSERT INTO person (name, email, mobile, date_of_birth) VALUES (?, ?, ?, ?)",
+            (item["name"], item["email"], item["mobile"], item["date_of_birth"])).lastrowid
+        mid = db.execute(
+            """INSERT INTO venue_membership (person_id, venue_id, status, hr_link_status, hrpulse_person_id)
+               VALUES (?, ?, 'active', 'both', ?)""",
+            (person_id, venue_id, item["hrpulse_person_id"])).lastrowid
+        db.execute(
+            """INSERT INTO rota_staff_detail (venue_membership_id, hourly_pay_rate, home_address, start_date)
+               VALUES (?, 0, ?, ?)""",
+            (mid, item["home_address"], item["start_date"]))
+        # 'invited' with no token, no expiry and no invited_at: nothing was
+        # sent, no link exists that could be used, and the Staff page's Send
+        # invite (admin_config.resend_invite) issues the first real one.
+        db.execute(
+            """INSERT INTO app_access (venue_membership_id, app_id, permission_level, status, invite_method)
+               VALUES (?, ?, 'staff', 'invited', ?)""",
+            (mid, app_id, "sms" if item["mobile"] and not item["email"] else "email"))
+        _log_change(db, plan_id, mid, "created", None, item["name"])
+        created.append({"hrpulse_person_id": item["hrpulse_person_id"],
+                        "membership_id": mid, "person_id": person_id})
+
+    leave_out = []
+    for item in plan["leave_in"]:
+        if item["membership_id"] is not None:
+            membership = db.execute("SELECT * FROM venue_membership WHERE id = ? AND venue_id = ?",
+                                    (item["membership_id"], venue_id)).fetchone()
+        else:
+            membership = db.execute(
+                "SELECT * FROM venue_membership WHERE venue_id = ? AND hrpulse_person_id = ?",
+                (venue_id, item["hrpulse_person_id"])).fetchone()
+        if membership is None:
+            raise _BadPlan("leave_in person not found at this venue", ref=item["ref"])
+        detail = db.execute("SELECT usual_daily_hours FROM rota_staff_detail WHERE venue_membership_id = ?",
+                            (membership["id"],)).fetchone()
+        per_day = usual_daily_hours(db, membership["person_id"], venue_id,
+                                    detail["usual_daily_hours"] if detail else None)
+        hours = None if per_day is None else round(item["days"] * per_day, 2)
+        leave_id = db.execute(
+            """INSERT INTO leave_request
+               (person_id, venue_id, start_date, end_date, leave_type, note, status, decided_at,
+                days_counted, hours_counted)
+               VALUES (?, ?, ?, ?, ?, ?, 'approved', datetime('now'), ?, ?)""",
+            (membership["person_id"], venue_id, item["start_date"], item["end_date"], item["leave_type"],
+             COPIED_LEAVE_NOTE, item["days"], hours)).lastrowid
+        _log_change(db, plan_id, membership["id"], "leave_in", None,
+                    f"{item['start_date']} to {item['end_date']} {item['leave_type']} "
+                    f"{item['days']:g} days (leave {leave_id})")
+        leave_out.append({"ref": item["ref"], "leave_id": leave_id})
+
+    _ensure_settings_row(db, venue_id)
+    settings = db.execute("SELECT * FROM venue_settings WHERE venue_id = ?", (venue_id,)).fetchone()
+    _log_change(db, plan_id, None, "holiday_year_start", settings["holiday_year_start_date"],
+                plan["holiday_year_start"])
+    db.execute(
+        """UPDATE venue_settings SET holiday_year_start_date = ?, hrpulse_linked = 1, hrpulse_available = 1,
+               hrpulse_linking = 0, hrpulse_company_id = COALESCE(?, hrpulse_company_id),
+               hrpulse_link_url = COALESCE(?, hrpulse_link_url), hrpulse_link_error = NULL,
+               hrpulse_synced_at = ?
+           WHERE venue_id = ?""",
+        (plan["holiday_year_start"], plan["company_id"], plan["hr_link_url"],
+         datetime.now(timezone.utc).isoformat(timespec="seconds"), venue_id))
+
+    return {"ok": True, "created": created, "leave_in": leave_out}
+
+
+@internal_bp.route("/link/state", methods=["POST"])
+@limiter.limit("60 per minute")
+def link_state():
+    """HR-Pulse telling us what to show. An upsert, safe to repeat. With no
+    venue_id it applies to every venue the pub has (HR-Pulse saying "this pub
+    has HR-Pulse" before any venue is chosen). Unlinking keeps the cross-ids,
+    so a null hrpulse_person_id or company_id never clears a stored one."""
+    if not _authorized():
+        return jsonify({"error": "unauthorized"}), 401
+    data = request.get_json(silent=True) or {}
+    pub_id = data.get("pub_id")
+    if pub_id is None:
+        return jsonify({"error": "pub_id is required"}), 400
+    db = get_db()
+    venue_id = data.get("venue_id")
+    if venue_id is not None:
+        venue = _link_venue(db, pub_id, venue_id)
+        if venue is None:
+            return jsonify({"error": "not_found"}), 404
+        venue_ids = [venue["id"]]
+    else:
+        venue_ids = [r["id"] for r in db.execute("SELECT id FROM venue WHERE pub_id = ? ORDER BY id", (pub_id,))]
+
+    people = data.get("people") or []
+    try:
+        company_id = _int_or_none(data.get("company_id"), "company_id")
+        if not isinstance(people, list) or not all(isinstance(p, dict) for p in people):
+            raise _BadPlan("people must be a list of objects")
+        for person in people:
+            in_venue = venue_ids and db.execute(
+                f"SELECT 1 FROM venue_membership WHERE id = ? AND venue_id IN ({','.join('?' * len(venue_ids))})",
+                (person.get("membership_id"), *venue_ids)).fetchone()
+            if not in_venue:
+                raise _BadPlan("membership_not_in_venue", membership_id=person.get("membership_id"))
+            if person.get("hr_link_status") not in (*LINK_STATUSES, None):
+                raise _BadPlan("hr_link_status must be 'both', 'rota_only' or null",
+                               membership_id=person.get("membership_id"))
+            _int_or_none(person.get("hrpulse_person_id"), "hrpulse_person_id")
+    except _BadPlan as bad:
+        return jsonify(bad.body), 400
+
+    for vid in venue_ids:
+        _ensure_settings_row(db, vid)
+        db.execute(
+            """UPDATE venue_settings SET hrpulse_linked = ?, hrpulse_available = ?, hrpulse_linking = ?,
+                   hrpulse_company_id = COALESCE(?, hrpulse_company_id), hrpulse_link_error = ?,
+                   hrpulse_synced_at = COALESCE(?, hrpulse_synced_at),
+                   hrpulse_link_url = COALESCE(?, hrpulse_link_url)
+               WHERE venue_id = ?""",
+            (1 if data.get("linked") else 0, 1 if data.get("available") else 0,
+             1 if data.get("linking") else 0, company_id, _clean_text(data.get("error")),
+             _clean_text(data.get("synced_at")), _clean_text(data.get("hr_link_url")), vid))
+    for person in people:
+        db.execute(
+            """UPDATE venue_membership SET hr_link_status = ?,
+                   hrpulse_person_id = COALESCE(?, hrpulse_person_id) WHERE id = ?""",
+            (person.get("hr_link_status"), person.get("hrpulse_person_id"), person["membership_id"]))
+    db.commit()
+    return jsonify({"ok": True, "venues": venue_ids})

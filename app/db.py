@@ -544,6 +544,46 @@ def init_schema(conn=None):
         # shifts on deploy. See rota_grid.week_visible_to_staff.
         _add_column_if_missing(conn, "venue_settings", "staff_see_unnotified_weeks",
                                "INTEGER NOT NULL DEFAULT 1")
+        # HR-Pulse link, Phase 1 (10 December 2026; hrpulse
+        # docs/rotapulse-link-brief.md section 11). HR-Pulse drives the link and
+        # tells us what to show through /internal/link/state; these columns are
+        # only what it last said. Nothing here changes how a standalone venue
+        # works: every linked behaviour checks hrpulse_linked first.
+        for column, coltype in (
+            ("hrpulse_linked", "INTEGER NOT NULL DEFAULT 0"),
+            ("hrpulse_available", "INTEGER NOT NULL DEFAULT 0"),   # pub has an active HR-Pulse
+            ("hrpulse_linking", "INTEGER NOT NULL DEFAULT 0"),     # wizard started, nothing shared
+            ("hrpulse_company_id", "INTEGER"),
+            ("hrpulse_link_error", "TEXT"),
+            ("hrpulse_synced_at", "TEXT"),
+            ("hrpulse_link_url", "TEXT"),                          # HR-Pulse's own link page
+        ):
+            _add_column_if_missing(conn, "venue_settings", column, coltype)
+        # Per person: NULL (not placed yet) | 'both' | 'rota_only'. The cross-id
+        # is kept when a person or the venue is unlinked, so relinking is quick.
+        _add_column_if_missing(conn, "venue_membership", "hr_link_status", "TEXT")
+        _add_column_if_missing(conn, "venue_membership", "hrpulse_person_id", "INTEGER")
+        # One row per applied link plan: a repeat of the same plan_id returns
+        # the stored response and changes nothing.
+        conn.execute("""CREATE TABLE IF NOT EXISTS hrpulse_link_apply (
+            plan_id TEXT PRIMARY KEY,
+            venue_id INTEGER NOT NULL REFERENCES venue(id),
+            response TEXT NOT NULL,
+            applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )""")
+        # Every value linking overwrote, so it can be checked and put back by hand.
+        conn.execute("""CREATE TABLE IF NOT EXISTS hrpulse_link_change (
+            id INTEGER PRIMARY KEY,
+            plan_id TEXT NOT NULL,
+            membership_id INTEGER,
+            field TEXT NOT NULL,
+            old_value TEXT,
+            new_value TEXT,
+            at TEXT NOT NULL DEFAULT (datetime('now'))
+        )""")
+        # Repair (10 Dec 2026): staff_edit.html rendered a missing address as
+        # the text "None", and saving the form stored it. Idempotent.
+        conn.execute("UPDATE rota_staff_detail SET home_address = NULL WHERE home_address = 'None'")
         conn.commit()
     finally:
         if owns_conn:
@@ -643,6 +683,17 @@ def delete_venue_by_pub_id(conn, pub_id):
                 f"(SELECT id FROM {parent} WHERE venue_id IN ({ph}))", ids)
             if c.rowcount:
                 deleted[child] = deleted.get(child, 0) + c.rowcount
+
+    # The HR-Pulse link's change log has no venue_id of its own: its rows hang
+    # off a membership, or (venue-level changes) only off the plan.
+    if "hrpulse_link_change" in tables:
+        c = conn.execute(
+            f"""DELETE FROM hrpulse_link_change
+                WHERE membership_id IN (SELECT id FROM venue_membership WHERE venue_id IN ({ph}))
+                   OR plan_id IN (SELECT plan_id FROM hrpulse_link_apply WHERE venue_id IN ({ph}))""",
+            ids + ids)
+        if c.rowcount:
+            deleted["hrpulse_link_change"] = c.rowcount
 
     for t in tables:
         if t == vt:

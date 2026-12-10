@@ -63,6 +63,11 @@
         {# Was a POST log-out shown only to RotaPulse's own invited staff,
            which left an owner — authenticated by the shared family cookie —
            with no way to log out at all. The chip covers both. #}
+        {# HR-Pulse link mode (app/hrpulse_link.py). Same wording as HR-Pulse's. #}
+        {% if hrpulse_pill %}
+          <a class="pp-link pp-link-{{ hrpulse_pill.tone }}" href="{{ url_for('admin_config.hrpulse_link') }}"
+             title="How RotaPulse and HR-Pulse work together">{{ hrpulse_pill.label }}</a>
+        {% endif %}
         {% include "_whoami.html" %}
       </nav>
     {% elif g.get('venue') %}

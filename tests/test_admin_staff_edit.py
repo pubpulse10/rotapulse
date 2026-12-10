@@ -324,3 +324,24 @@ def test_reinstate_is_venue_scoped(app, client, venue):
         assert conn.execute(
             "SELECT status FROM venue_membership WHERE id = ?", (other_membership_id,)
         ).fetchone()["status"] == "left"  # unchanged
+
+
+def test_blank_address_is_not_shown_or_saved_as_the_word_none(app, client, venue):
+    """10 Dec 2026: the edit form printed a missing address as "None" and
+    saving stored it; boot repair clears any already stored."""
+    login_as_pub(client, venue["pub_id"])
+    _person_id, membership_id, _email = create_active_staff(app, venue["id"], name="No Address")
+    with app.app_context():
+        db = db_module.get_db()
+        db.execute("UPDATE rota_staff_detail SET home_address = NULL WHERE venue_membership_id = ?", (membership_id,))
+        db.commit()
+    page = client.get(f"/v/{venue['slug']}/admin/staff/{membership_id}/edit").data
+    assert b'name="home_address">None</textarea>' not in page
+    assert b'name="home_address"></textarea>' in page
+    with app.app_context():
+        db = db_module.get_db()
+        db.execute("UPDATE rota_staff_detail SET home_address = 'None' WHERE venue_membership_id = ?", (membership_id,))
+        db.commit()
+        db_module.init_schema()
+        assert db.execute("SELECT home_address FROM rota_staff_detail WHERE venue_membership_id = ?",
+                          (membership_id,)).fetchone()[0] is None

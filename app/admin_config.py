@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta, timezone
 import flask
 
 from app import config
+from app import hrpulse_link as hrpulse_link_module
 from app.extensions import by_venue, limiter
 from app.billing import enforce_band, has_staff_detail, staff_cap_message, staff_cap_reached
 from app.consent import erase_person_sensitive_data
@@ -153,6 +154,59 @@ def settings():
         "admin/settings.html", venue=flask.g.venue, settings=row, MONTHS=MONTHS,
         holiday_year_start_day=current_day, holiday_year_start_month=current_month,
     )
+
+
+# ---------- HR-Pulse link (owner/managers view; owner acts) ----------
+
+
+@admin_bp.route("/settings/hrpulse")
+@require_permission("app_admin", "rota_admin")
+def hrpulse_link():
+    """Settings -> Link with HR-Pulse. Always present. Linking itself is
+    started from HR-Pulse (its wizard drives both apps); this page shows the
+    mode, the last sync and any error, and lets the owner unlink."""
+    db = get_db()
+    venue_id = flask.g.venue["id"]
+    row = hrpulse_link_module.link_row(db, venue_id)
+    mode = hrpulse_link_module.mode(row)
+    label, tone = hrpulse_link_module.MODE_LABELS[mode]
+    counts = {"both": 0, "rota_only": 0, None: 0}
+    for r in db.execute(
+        """SELECT venue_membership.hr_link_status FROM venue_membership
+           JOIN person ON person.id = venue_membership.person_id
+           WHERE venue_membership.venue_id = ? AND venue_membership.status = 'active'
+             AND person.erased_at IS NULL""", (venue_id,)):
+        counts[r["hr_link_status"] if r["hr_link_status"] in ("both", "rota_only") else None] += 1
+    return flask.render_template(
+        "admin/hrpulse_link.html", mode=mode, label=label, tone=tone,
+        synced_at=hrpulse_link_module.synced_at_display(row["hrpulse_synced_at"]) if row else None,
+        error=row["hrpulse_link_error"] if row else None,
+        hr_link_url=row["hrpulse_link_url"] if row else None,
+        counts=counts, can_act="app_admin" in flask.g.permission_levels,
+        hub_url=config.PUBPULSE_HUB_URL,
+    )
+
+
+@admin_bp.route("/settings/hrpulse/unlink", methods=["POST"])
+@require_permission("app_admin")
+def hrpulse_unlink():
+    """Asks HR-Pulse to unlink (it then pushes its state back). Both apps keep
+    everything they hold; the cross-ids stay, so relinking is quick."""
+    db = get_db()
+    venue = flask.g.venue
+    if venue["pub_id"] is None:
+        flask.flash("This venue isn't connected to a PubPulse account, so there's nothing to unlink.", "error")
+        return flask.redirect(flask.url_for("admin_config.hrpulse_link"))
+    ok, message = hrpulse_link_module.unlink_remote(int(venue["pub_id"]))
+    if not ok:
+        flask.flash(message, "error")
+        return flask.redirect(flask.url_for("admin_config.hrpulse_link"))
+    db.execute("INSERT OR IGNORE INTO venue_settings (venue_id) VALUES (?)", (venue["id"],))
+    db.execute("UPDATE venue_settings SET hrpulse_linked = 0, hrpulse_linking = 0 WHERE venue_id = ?",
+               (venue["id"],))
+    db.commit()
+    flask.flash("Unlinked from HR-Pulse. Both apps keep everything they hold, and each works on its own again.")
+    return flask.redirect(flask.url_for("admin_config.hrpulse_link"))
 
 
 # ---------- Roles (app_admin only, spec §5.2) ----------
@@ -487,13 +541,14 @@ def staff_list():
     venue_id = flask.g.venue["id"]
     rows = db.execute(
         """SELECT venue_membership.id AS membership_id, venue_membership.status AS membership_status,
+                  venue_membership.hr_link_status,
                   person.id AS person_id, person.name, person.email, person.mobile,
                   person.avatar_url, person.date_of_birth,
                   venue_role.name AS role_name,
                   rota_staff_detail.hourly_pay_rate,
                   app_access.permission_level, app_access.status AS access_status,
                   app_access.id AS access_id, app_access.invite_delivery_status,
-                  app_access.invite_method
+                  app_access.invite_method, app_access.invited_at
            FROM venue_membership
            JOIN person ON person.id = venue_membership.person_id
            LEFT JOIN venue_role ON venue_role.id = venue_membership.job_role_id
@@ -512,6 +567,11 @@ def staff_list():
     for row in rows:
         entry = dict(row)
         entry["display_status"] = _display_status(row["membership_status"], row["access_status"])
+        # Added by the HR-Pulse link: 'invited' but nothing has been sent yet
+        # (internal.link_apply). Send invite issues the first link.
+        entry["never_invited"] = row["access_status"] == "invited" and not row["invited_at"]
+        if entry["never_invited"] and row["membership_status"] != "left":
+            entry["display_status"] = "Not invited yet"
         entry["permission_label"] = PERMISSION_LABELS.get(row["permission_level"], row["permission_level"])
         seen = by_membership.get(row["membership_id"])
         if seen is not None:
@@ -523,10 +583,15 @@ def staff_list():
     # For the "invite someone new" form, so it can't start a new person off
     # in a role the venue has retired.
     role_rows = active_roles(db, venue_id)
-    return flask.render_template("admin/staff.html", staff=staff, roles=role_rows)
+    return flask.render_template("admin/staff.html", staff=staff, roles=role_rows,
+                                 hrpulse_linked=hrpulse_link_module.is_linked(db, venue_id))
 
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def _as_float(value):
+    return None if value is None else float(value)
 
 
 @admin_bp.route("/staff/<int:membership_id>/edit", methods=["GET", "POST"])
@@ -660,6 +725,7 @@ def edit_staff(membership_id):
             settings_row["holiday_year_start_date"] if settings_row else None
         )
         carried = form.get("carried_over_days", type=float)
+        carried_before = carried_over_days(db, membership_id, year_start)
         if carried:
             db.execute(
                 """INSERT INTO leave_carry_over (venue_membership_id, year_start_date, days)
@@ -675,6 +741,14 @@ def edit_staff(membership_id):
             )
         db.commit()
         enforce_band(venue_id)
+        # A linked member's allowance and carry-over are part of what HR-Pulse
+        # shows, so tell it when either changed (app/hrpulse_link.py).
+        allowance_before = detail["allowance_days"] if detail else None
+        if membership["hr_link_status"] == "both" and (
+            _as_float(allowance_before) != _as_float(allowance_days)
+            or _as_float(carried_before) != _as_float(carried or 0)
+        ):
+            hrpulse_link_module.notify_changed(db, venue_id)
         flask.flash(f"{name}'s record updated.")
         return flask.redirect(flask.url_for("admin_config.staff_list"))
 
@@ -802,7 +876,7 @@ def resend_invite(access_id):
     db = get_db()
     venue_id = flask.g.venue["id"]
     row = db.execute(
-        """SELECT app_access.id, app_access.status, app_access.invite_method,
+        """SELECT app_access.id, app_access.status, app_access.invite_method, app_access.invited_at,
                   person.name, person.email, person.mobile
            FROM app_access
            JOIN venue_membership ON venue_membership.id = app_access.venue_membership_id
@@ -847,6 +921,9 @@ def resend_invite(access_id):
             f"Resent to {row['name']}, but it still couldn't be delivered — "
             "double-check their contact details.", "error",
         )
+    elif not row["invited_at"]:
+        # The first invite for someone the HR-Pulse link added.
+        flask.flash(f"Invite sent to {row['name']}.")
     else:
         flask.flash(f"Invite resent to {row['name']}.")
     return flask.redirect(flask.url_for("admin_config.staff_list"))

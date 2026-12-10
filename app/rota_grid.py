@@ -17,6 +17,7 @@ from datetime import date, timedelta
 
 import flask
 
+from app import hrpulse_link
 from app.extensions import by_venue, limiter
 from app.costs import predicted_cost, shift_hours
 from app.date_format import format_uk_date
@@ -1267,6 +1268,7 @@ def create_leave():
     # (app/leave.py::freeze_counts) rather than recomputed on every read.
     freeze_counts(db, cur.lastrowid)
     db.commit()
+    hrpulse_link.notify_changed(db, venue_id)
     # Deliberately a warning and not a refusal: a blocked date stops STAFF
     # requesting leave, it does not handcuff the landlord, who is the person
     # who set the block and is entitled to make an exception to it.
@@ -1321,6 +1323,7 @@ def approve_leave(leave_id):
     # again (app/leave.py::freeze_counts).
     freeze_counts(db, leave_id)
     db.commit()
+    hrpulse_link.notify_changed(db, flask.g.venue["id"])
     row = db.execute(
         "SELECT * FROM leave_request WHERE id = ? AND venue_id = ?", (leave_id, flask.g.venue["id"])
     ).fetchone()
@@ -1359,6 +1362,7 @@ def decline_leave(leave_id):
         (flask.g.person["id"] if flask.g.person else None, leave_id, flask.g.venue["id"]),
     )
     db.commit()
+    hrpulse_link.notify_changed(db, flask.g.venue["id"])
     was_approved = existing["status"] == "approved"
     row = db.execute(
         "SELECT * FROM leave_request WHERE id = ? AND venue_id = ?", (leave_id, flask.g.venue["id"])
@@ -1519,6 +1523,8 @@ def create_leave_history():
             "working days not set" if counted is None else f"{counted:g} day{'' if counted == 1 else 's'}",
         ))
     db.commit()
+    if added:
+        hrpulse_link.notify_changed(db, venue_id)
 
     if added:
         flask.flash(f"Recorded for {member['name']}: " + "; ".join(added) + ".")
@@ -1660,6 +1666,8 @@ def create_bulk_leave():
         new_row = db.execute("SELECT * FROM leave_request WHERE id = ?", (cur.lastrowid,)).fetchone()
         still_rostered += len(shifts_during_leave(db, new_row, today_iso))
     db.commit()
+    if added:
+        hrpulse_link.notify_changed(db, venue_id)
 
     if not added and not skipped:
         flask.flash("No staff to add leave for.", "error")

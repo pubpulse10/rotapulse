@@ -3,6 +3,9 @@
 {% block content %}
 <div class="panel">
   <h1>Staff</h1>
+  {% if hrpulse_linked %}
+    <p class="hint">Linked with HR-Pulse — holiday booked here also shows in HR-Pulse.</p>
+  {% endif %}
   <p>
     <a href="{{ url_for('admin_config.pending_approval') }}">New staff awaiting approval</a>
     {% if pending_staff_approvals %}
@@ -14,7 +17,18 @@
     <tr><th>Name</th><th>Job role</th><th>Permission</th><th>Status</th><th>Pay rate</th><th></th><th></th></tr>
     {% for member in staff %}
       <tr>
-        <td>{{ member['name'] }}</td>
+        <td>
+          {{ member['name'] }}
+          {% if hrpulse_linked %}
+            {% if member['hr_link_status'] == 'both' %}
+              <span class="badge badge-on-track" title="This person is in RotaPulse and HR-Pulse">In both</span>
+            {% elif member['hr_link_status'] == 'rota_only' %}
+              <span class="badge badge-unnotified" title="This person is in RotaPulse only">Rota only</span>
+            {% else %}
+              <span class="badge badge-changed" title="Nobody has said yet whether this person is also in HR-Pulse">Not placed yet</span>
+            {% endif %}
+          {% endif %}
+        </td>
         <td>{{ member['role_name'] or '—' }}</td>
         <td>{{ member['permission_label'] }}</td>
         <td>
@@ -37,7 +51,7 @@
               {% else %}
                 <input type="hidden" name="invite_method" value="{{ 'sms' if member['mobile'] else 'email' }}">
               {% endif %}
-              <button type="submit" class="link-button">Resend invite</button>
+              <button type="submit" class="link-button">{{ 'Send invite' if member['never_invited'] else 'Resend invite' }}</button>
             </form>
           {% endif %}
           {% if member['membership_status'] == 'active' %}

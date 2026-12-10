@@ -818,3 +818,32 @@ th, td { padding: 6px; text-align: left; border-bottom: 1px solid var(--color-bo
     .pp-id { display: block; }
     .pp-id-menu { position: static; box-shadow: none; margin: 6px 0 0; min-width: 0; }
 }
+
+/* ─── HR-Pulse link (app/hrpulse_link.py) ─────────────────────────────────
+   The mode pill beside the identity chip, and the facts on the link page.
+   Same wording and colours as HR-Pulse's own pill: green linked, amber
+   paused / needs attention / linking, grey not linked / standalone. */
+nav a.pp-link, .pp-link {
+    display: inline-block;
+    margin: 0 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+}
+.pp-link-green { background: #e7f6ec; color: #1e6b14; border-color: #b7e0c0; }
+.pp-link-amber { background: #fdf0e1; color: #8a4a12; border-color: #f1cfa6; }
+.pp-link-grey  { background: #f1f3f5; color: #5B6672; border-color: #d5dbe2; }
+.pp-link-card .pp-link { margin: 0; font-size: 13px; }
+.link-facts { margin: 12px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.link-facts dt { color: var(--color-muted); }
+.link-facts dd { margin: 0; }
+@media (max-width: 720px) {
+    nav a.pp-link { margin: 8px 20px; padding: 4px 10px; border-left-width: 1px; align-self: flex-start; }
+    .link-facts { grid-template-columns: 1fr; gap: 2px; }
+    .link-facts dd { margin-bottom: 8px; }
+}

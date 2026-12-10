@@ -20,7 +20,7 @@
     <p class="hint">Used for the birthday reminder on the cost dashboard — optional.</p>
 
     <label for="start_date">Start date</label>
-    <input type="date" id="start_date" name="start_date" value="{{ detail['start_date'] if detail else '' }}">
+    <input type="date" id="start_date" name="start_date" value="{{ (detail['start_date'] or '') if detail else '' }}">
     <p class="hint">When they started working here — also powers the anniversary reminder on the cost dashboard.</p>
 
     <label for="role_id">Job role</label>
@@ -33,7 +33,7 @@
 
     {% if 'app_admin' in g.permission_levels %}
       <label for="hourly_pay_rate">Hourly pay rate</label>
-      <input type="number" step="0.01" id="hourly_pay_rate" name="hourly_pay_rate" value="{{ detail['hourly_pay_rate'] if detail else 0 }}">
+      <input type="number" step="0.01" id="hourly_pay_rate" name="hourly_pay_rate" value="{{ (detail['hourly_pay_rate'] or 0) if detail else 0 }}">
 
       {% if editable_access %}
         <label for="permission_level">Permission</label>
@@ -54,7 +54,7 @@
     {% endif %}
 
     <label for="home_address">Home address</label>
-    <textarea id="home_address" name="home_address">{{ detail['home_address'] if detail else '' }}</textarea>
+    <textarea id="home_address" name="home_address">{{ (detail['home_address'] or '') if detail else '' }}</textarea>
 
   {% if holiday %}
     <h2>Holiday</h2>

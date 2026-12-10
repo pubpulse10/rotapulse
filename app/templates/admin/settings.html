@@ -110,6 +110,12 @@
 </div>
 
 <div class="panel">
+  <h2>Link with HR-Pulse</h2>
+  <p class="hint">Whether RotaPulse is linked with HR-Pulse, when they last synced, and unlinking.</p>
+  <a class="btn-secondary" href="{{ url_for('admin_config.hrpulse_link') }}">View link</a>
+</div>
+
+<div class="panel">
   <h2>Subscription</h2>
   <p class="hint">Your plan, band, next payment and invoices — and where to update your card or cancel.</p>
   <a class="btn-secondary" href="{{ url_for('billing.subscription') }}">View subscription</a>

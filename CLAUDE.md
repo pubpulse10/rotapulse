@@ -71,6 +71,40 @@ re-deciding something already recorded here.
 
 ## Decisions
 
+### 2026-12-10 — HR-Pulse link, Phase 1 (RotaPulse's half)
+
+The brief and the FIXED API contract are in hrpulse `docs/rotapulse-link-brief.md` (section 11).
+HR-Pulse drives the link (its wizard, its reconcile); RotaPulse answers and shows. A standalone
+venue works exactly as before: every linked behaviour checks `venue_settings.hrpulse_linked`.
+
+- **Stored:** `venue_settings.hrpulse_linked / _available / _linking / _company_id / _link_error /
+  _synced_at / _link_url` (what HR-Pulse last told us), `venue_membership.hr_link_status`
+  (NULL = not placed yet, `both`, `rota_only`) and `.hrpulse_person_id` (kept when unlinked, so
+  relinking is quick), `hrpulse_link_apply` (plan_id → stored response, the idempotency key) and
+  `hrpulse_link_change` (every value linking overwrote). `delete_venue_by_pub_id` clears both tables.
+- **Endpoints** (`app/internal.py`, bearer `INTERNAL_API_SECRET`): `GET /internal/link/status`,
+  `GET /internal/link/snapshot` (allowance/carry-over via `leave.allowance_for` /
+  `carried_over_days`, approved leave only, erased people left out), `POST /internal/link/apply`
+  (one transaction, idempotent on plan_id, 409 at the staff cap, 400 on a foreign membership) and
+  `POST /internal/link/state`. Don't change paths or field names without HR-Pulse in step.
+- **People `apply` creates** get person + membership (`both`) + `rota_staff_detail` + a `staff`
+  `app_access` at `invited` with **no token, no `invited_at` and nothing sent**. The Staff page shows
+  them as "Not invited yet" with **Send invite** (`resend_invite`, which issues the first token).
+  The owner's own `rota_staff_detail` is never created by apply (it would make the owner billable).
+- **Outbound** (`app/hrpulse_link.py`): `notify_changed()` POSTs `{HRPULSE_INTERNAL_URL}/internal/link/rotapulse-changed`
+  from a daemon thread (5 s, failures logged) after every leave write: admin create, approve,
+  decline/cancel/remove, history add, bulk add; and after an In-both member's allowance or carry-over
+  changes on the staff record. A staff member's own PENDING request doesn't poke (snapshot is
+  approved-only). Any new leave write site must call it after its commit. The link page's Unlink
+  POSTs `/internal/link/unlink`, then sets `hrpulse_linked = 0` locally.
+- **Screens:** the mode pill beside the identity chip (owner + managers; Standalone owner-only;
+  never staff), Settings → Link with HR-Pulse (`/admin/settings/hrpulse`), In both / Rota only /
+  Not placed yet tags and a one-line note on the Staff page when linked.
+- **Render env:** set `HRPULSE_INTERNAL_URL` (e.g. `https://hrpulse.pubpulse.co.uk`) on the
+  `rotapulse` service. Unset, the poke does nothing and Unlink says it couldn't reach HR-Pulse.
+
+Tests: `tests/test_hrpulse_link.py`; `tests/conftest.py` stops every test reaching a real HR-Pulse.
+
 ### 2026-11-19 — A shift inside approved leave is flagged, never removed; weekly hours under the name
 
 **Why:** a customer approved holiday after the rota was made and nothing showed it. Since 27 August
