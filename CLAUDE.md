@@ -1,5 +1,7 @@
 # CLAUDE.md — RotaPulse (PubPulse app family)
 
+> **Where the code lives:** Code lives at `C:\Users\steve\Code\rotapulse` on Steve's laptop, not in OneDrive. GitHub is the only other copy.
+
 RotaPulse is the staff rota, attendance and labour-cost app in the PubPulse family. `README.md` has the stack,
 local setup and architecture notes; this file holds the invariants and dated decisions that have to survive
 between sessions. It was started on 10 September 2026 for the Rewardful decision below. Add to it rather than
