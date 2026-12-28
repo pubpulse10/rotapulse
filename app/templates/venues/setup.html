@@ -3,7 +3,7 @@
 {% block content %}
 <div class="panel narrow">
   <h1>Set up your venue</h1>
-  <p class="hint">After this you'll choose a plan and add a card — RotaPulse opens once that's done. The first {{ trial_days }} days are free, and you won't be charged until they're over.</p>
+  <p class="hint">{% if no_card_trial() %}After this you'll choose a plan, and RotaPulse opens once that's done. The first {{ trial_days }} days are free. No card needed. Add one before the trial ends to carry on; if you don't, RotaPulse stops and nothing is charged.{% else %}After this you'll choose a plan and add a card — RotaPulse opens once that's done. The first {{ trial_days }} days are free, and you won't be charged until they're over.{% endif %}</p>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="venue_name">Venue name</label>

@@ -30,7 +30,8 @@
       <div class="row-main">
         <p class="row-title">Next payment</p>
         <p class="row-sub">
-          {% if summary.is_free %}
+          {% if summary.needs_card %}None yet. Your free trial ends{% if summary.next_date %} on {{ summary.next_date | uk_date }}{% endif %}. Add a card to carry on; without one, RotaPulse locks and nothing is charged.
+          {% elif summary.is_free %}
             No payment due
           {% elif summary.next_amount_pence is not none %}
             £{{ '%.2f'|format(summary.next_amount_pence / 100) }} including VAT{% if summary.next_date %}
@@ -54,7 +55,8 @@
   {% if active %}
   <form method="post" action="{{ url_for('billing.manage') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit" class="btn-primary">Manage billing, invoices &amp; card</button>
+    {% if summary.needs_card %}<input type="hidden" name="add_card" value="1">{% endif %}
+    <button type="submit" class="btn-primary">{% if summary.needs_card %}Add a card{% else %}Manage billing, invoices &amp; card{% endif %}</button>
   </form>
   {% endif %}
 
@@ -80,8 +82,8 @@
       <h2>Choose your band</h2>
       <p class="hint">Your price is a flat monthly fee based on how many staff you have, plus VAT. Pick the
         band that fits — as your numbers change later we move you between bands automatically and
-        email you, charging or crediting the difference pro rata. Subscribing starts your free
-        trial: you'll add a card, but nothing is charged until the trial ends.</p>
+        email you, charging or crediting the difference pro rata. {% if no_card_trial() %}Subscribing starts your free trial. No card needed. Add one before the trial ends to carry on; if you don't, RotaPulse stops and nothing is charged.{% else %}Subscribing starts your free
+        trial: you'll add a card, but nothing is charged until the trial ends.{% endif %}</p>
     {% endif %}
 
     <form method="post" action="{{ url_for('billing.change_band') if active else url_for('billing.upgrade') }}">

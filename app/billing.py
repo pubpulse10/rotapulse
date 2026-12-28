@@ -35,7 +35,7 @@ import requests
 import stripe
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 
-from app import config
+from app import cardless, config
 from app.db import get_db, get_rota_subscription
 from app.notifications import send_email
 from app.rota_auth import register_identity, require_permission
@@ -316,6 +316,14 @@ def has_live_subscription(row) -> bool:
     return bool(row and row["plan"] == "active" and row["stripe_subscription_id"])
 
 
+def no_card_trial(pub_id=None) -> bool:
+    """Whether a first trial here needs no card (app/cardless.py). Templates
+    call it with no argument, for the pub signed in; it is only worth asking
+    about a pub that hasn't been through Checkout before."""
+    return cardless.allowed(pub_id or session.get("pub_id"),
+                            config.PUBPULSE_HUB_URL, config.INTERNAL_API_SECRET)
+
+
 def is_returning_customer(row) -> bool:
     """True for a venue that has been through Checkout before, and so gets no
     second free trial. Tests both ids: _forget_deleted_customer() nulls the
@@ -358,6 +366,7 @@ def subscription_summary(status, subscription_id, period_end):
         "next_date": period_end,
         "next_amount_pence": None,
         "is_free": False,
+        "needs_card": False,
     }
     if status == 'comp':
         # A comped venue has no Stripe object to preview; it is free by
@@ -365,6 +374,10 @@ def subscription_summary(status, subscription_id, period_end):
         summary['is_free'] = True
         return summary
     if not subscription_id or not config.STRIPE_SECRET_KEY:
+        return summary
+    # First: with no card there is no next bill, and Stripe refuses to preview one.
+    summary["needs_card"] = cardless.needs_card(stripe, status, subscription_id)
+    if summary["needs_card"]:
         return summary
     try:
         preview = stripe.Invoice.create_preview(subscription=subscription_id)
@@ -606,6 +619,8 @@ def upgrade():
         "billing_address_collection": "required",
         "tax_id_collection": {"enabled": True},
     }
+    if not returning_customer and no_card_trial(venue["pub_id"]):
+        cardless.without_card(session_kwargs)
     if existing and existing["stripe_customer_id"]:
         # A returning customer gets no trial, so Checkout charges at once —
         # tag the Customer BEFORE that invoice exists, or Rewardful records no
@@ -881,6 +896,7 @@ def manage():
         portal_session = stripe.billing_portal.Session.create(
             customer=sub["stripe_customer_id"],
             return_url=url_for("billing.subscription", _external=True),
+            **cardless.add_card_flow(request.form, url_for("billing.subscription", _external=True)),
         )
     except stripe.error.StripeError as exc:
         if _forget_deleted_customer(db, venue["id"], exc):

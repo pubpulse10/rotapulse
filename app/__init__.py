@@ -205,7 +205,8 @@ def create_app():
         return None
 
     from app.admin_config import admin_bp
-    from app.billing import billing_bp, register_webhook
+    from app.billing import billing_bp, no_card_trial, register_webhook
+    app.jinja_env.globals["no_card_trial"] = no_card_trial
     from app.dashboard import dashboard_bp
     from app.family_admin import family_admin_bp
     from app.help_feedback import help_feedback_bp

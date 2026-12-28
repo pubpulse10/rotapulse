@@ -181,3 +181,12 @@ def no_real_hrpulse_calls(monkeypatch):
         raise RuntimeError("no HR-Pulse in tests")
 
     monkeypatch.setattr(hrpulse_link, "_post", refuse)
+
+
+@pytest.fixture(autouse=True)
+def no_real_cardless_lookup(monkeypatch):
+    """No test asks the live Hub whether a pub came from a brewery: the answer
+    is "no" unless tests/test_cardless.py says otherwise."""
+    from app import cardless
+
+    monkeypatch.setattr(cardless, "ask_hub", lambda *a: False)

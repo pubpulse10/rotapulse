@@ -48,6 +48,11 @@ re-deciding something already recorded here.
   sees is Settings gone from the menu and the pay-rate field gone from a staff record
   (25 September 2026).
 
+- **No-card trials** (`app/cardless.py`, Hub D50, 28 December 2026): a pub a Brewery Partner
+  introduced starts its first trial without a card. The Hub decides, asked at Checkout; any doubt
+  means a card is needed. With no card at the end Stripe cancels and the app locks, nothing
+  charged. `cardless.py` is the same file in all seven billed apps: change one, change all. Tests
+  never reach the Hub (`tests/conftest.py`).
 - **Affiliate attribution (Rewardful) rides on Stripe Customer `metadata.referral`, never on
   `client_reference_id`.** Here `client_reference_id` carries the venue id, and the webhook and the
   `/billing/success` reconcile both depend on it. The referral lives in PricePulse, the family's identity store.

@@ -29,6 +29,7 @@ from urllib.parse import quote
 
 from app import config
 from app.date_format import format_uk_date
+from app.billing import no_card_trial
 from app.db import get_app_id, get_db
 from app.geocoding import geocode_postcode
 from app.notifications import send_email
@@ -202,14 +203,19 @@ def setup():
         _, slug = create_venue(db, pub_id, venue_name, owner_name, landlord_email, postcode)
 
         subscribe_url = flask.url_for("billing.subscription", slug=slug, _external=True)
+        card_line = (
+            "No card needed. Add one before the trial ends to carry on; if you don't, "
+            "RotaPulse stops and nothing is charged. Start here"
+            if no_card_trial(pub_id) else
+            "You'll add a card but won't be charged until the trial ends, and you can "
+            "cancel any time before then")
         if landlord_email:
             send_email(
                 landlord_email,
                 "Welcome to RotaPulse — subscribe to start your free trial",
                 f"You've set up {venue_name} on RotaPulse.\n\n"
                 f"To start using it, subscribe to begin your {config.ROTAPULSE_TRIAL_DAYS}-day "
-                "free trial. You'll add a card but won't be charged until the trial ends, and you "
-                f"can cancel any time before then:\n{subscribe_url}\n",
+                f"free trial. {card_line}:\n{subscribe_url}\n",
             )
         if config.SUBSCRIBER_NOTIFY_EMAIL:
             send_email(
