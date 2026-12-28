@@ -64,7 +64,8 @@ def _site(client, pub_id, set_, offer, checkout, checkout_data, subscription, ma
         return " ".join(client.get(url).get_data(as_text=True).split())
 
     return SimpleNamespace(pub_id=pub_id, set=set_, checkout=post_checkout, manage=post_manage,
-                           offer=lambda: get(offer), subscription=lambda: get(subscription))
+                           offer=lambda: get(offer), subscription=lambda: get(subscription),
+                           success=lambda: get(manage.rsplit("/", 1)[0] + "/success"))
 
 
 @pytest.fixture
@@ -152,6 +153,22 @@ def test_a_trial_already_cancelled_is_not_asked_for_a_card(site, fake_stripe):
     _on_trial(site)
     fake_stripe.state["cancel_at_period_end"] = True
     assert "Your free trial ends" not in site.subscription()
+
+
+def test_starting_a_trial_says_so_rather_than_subscribed(site, monkeypatch):
+    _from_brewery(monkeypatch)
+    _on_trial(site)
+    page = site.success()
+    assert "Your free trial has started" in page and "20 Jan" in page
+    assert "add a card" in page.lower()
+    site.set(subscription_status="active")
+    assert "Your free trial has started" not in site.success()
+
+
+def test_a_trial_with_a_card_is_told_when_it_will_be_charged(site):
+    _on_trial(site)
+    page = site.success()
+    assert "You won't be charged before then" in page and "add a card" not in page.lower()
 
 
 @pytest.mark.parametrize("status, body, expected", [

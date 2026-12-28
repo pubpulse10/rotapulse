@@ -828,6 +828,7 @@ def success():
         "billing/success.html",
         venue=venue,
         confirmed=current_venue_plan(venue["id"]) == "active",
+        sub=get_rota_subscription(get_db(), venue["id"]),
         session_id=session_id,
     )
 

@@ -8,8 +8,15 @@
    locked is what makes a successful payment look like a failed one. #}
 {% if confirmed %}
 <div class="panel narrow">
+  {# A trial isn't a paid subscription: say which one they have, and when it ends. #}
+  {% if sub and sub['subscription_status'] == 'trialing' %}
+  <h1>Your free trial has started</h1>
+  <p>{{ venue['name'] }} has RotaPulse free{% if sub['current_period_end'] %} until {{ sub['current_period_end'] | uk_date }}{% endif %}.
+    {% if no_card_trial() %}To carry on after that, add a card under Settings, Subscription.{% else %}You won't be charged before then, and you can cancel any time.{% endif %}</p>
+  {% else %}
   <h1>You're subscribed</h1>
   <p>Thanks — {{ venue['name'] }} is now on a paid RotaPulse subscription.</p>
+  {% endif %}
   <a class="btn-primary" href="{{ url_for('rota_grid.week') }}">Back to the rota</a>
 </div>
 {% else %}
