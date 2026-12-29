@@ -1035,5 +1035,118 @@
    "cost": 0.55
   },
   "first_names": [ "Ada", "Albie", "Alma", "Amos", "Anya", "Arlo", "Astrid", "Barney", "Beatrix", "Bram", "Bryony", "Caspian", "Celia", "Clem", "Cora", "Cyrus", "Dahlia", "Della", "Dexter", "Dilys", "Effie", "Elias", "Elodie", "Esme", "Ezra", "Fern", "Finlay", "Flora", "Freya", "Gethin", "Greta", "Hattie", "Hector", "Hugo", "Ida", "Idris", "Iris", "Ivo", "Jago", "Juno", "Kit", "Lachlan", "Leonie", "Lorcan", "Lottie", "Mabel", "Magnus", "Mina", "Nell", "Ned", "Odette", "Olive", "Orla", "Otis", "Pearl", "Percy", "Petra", "Quinn", "Rafe", "Rhoda", "Rory", "Rosa", "Rufus", "Sadie", "Saskia", "Silas", "Stella", "Tess", "Theo", "Una", "Vera", "Wilf", "Winnie", "Xander", "Yara", "Zadie" ]
+ },
+ "hrpulse": {
+  "roles": {
+   "General Manager": ["personal_licence", "challenge25"],
+   "Assistant Manager": ["personal_licence", "challenge25"],
+   "Bar Supervisor": ["personal_licence", "challenge25", "allergen_training"],
+   "Cellar & Bar": ["challenge25", "allergen_training"],
+   "Bar Staff": ["challenge25", "allergen_training"],
+   "Chef": ["food_hygiene", "allergen_training"],
+   "Kitchen Assistant": ["food_hygiene", "allergen_training"]
+  },
+  "people": [
+   {
+    "staff": 1,
+    "months": 74,
+    "age": 41,
+    "ni": "QQ 12 34 51 A",
+    "emergency": ["Rowan Ellery", "Partner", "07700 900200"]
+   },
+   {
+    "staff": 2,
+    "months": 50,
+    "age": 34,
+    "ni": "QQ 12 34 52 B",
+    "emergency": ["Asha Vance", "Sister", "07700 900201"]
+   },
+   {
+    "staff": 3,
+    "months": 38,
+    "age": 29,
+    "ni": "QQ 12 34 53 C",
+    "emergency": ["Linda Harcastle", "Mother", "07700 900202"]
+   },
+   {
+    "staff": 4,
+    "months": 29,
+    "age": 46,
+    "ni": "QQ 12 34 54 D",
+    "emergency": ["Robin Oakden", "Partner", "07700 900203"]
+   },
+   {
+    "staff": 5,
+    "months": 20,
+    "age": 24,
+    "ni": "QQ 12 34 55 A",
+    "emergency": ["Tola Adeyemi", "Brother", "07700 900204"]
+   },
+   {
+    "staff": 6,
+    "months": 7,
+    "age": 22,
+    "ni": "QQ 12 34 56 C",
+    "emergency": ["Helen Frost", "Mother", "07700 900205"]
+   },
+   {
+    "staff": 7,
+    "months": 5,
+    "age": 19,
+    "ni": "QQ 12 34 57 B",
+    "emergency": ["Peter Marlow", "Father", "07700 900206"]
+   },
+   {
+    "staff": 8,
+    "months": 44,
+    "age": 37,
+    "ni": "QQ 12 34 58 D",
+    "emergency": ["Kim Winterbourne", "Partner", "07700 900207"]
+   },
+   {
+    "staff": 9,
+    "months": 15,
+    "age": 52,
+    "ni": "QQ 12 34 59 A",
+    "emergency": ["Nils Lindqvist", "Husband", "07700 900208"]
+   }
+  ],
+  "contract_not_signed": 6,
+  "review_due": {
+   "staff": 7,
+   "month": 5,
+   "in_days": 10
+  },
+  "expiring": {
+   "staff": 8,
+   "document": "food_hygiene",
+   "in_days": 21
+  },
+  "policies": [
+   ["handbook", "Staff handbook"],
+   ["harassment_policy", "Harassment policy"],
+   ["privacy_notice", "Staff privacy notice"]
+  ],
+  "allergen_policy": {
+   "name": "Allergen Policy",
+   "sent_days_ago": 12,
+   "not_read": [6, 7]
+  },
+  "company_documents": [
+   ["insurance", "Employers' liability insurance", 210],
+   ["premises_licence", "Premises licence", 320],
+   ["risk_assessment", "Bar and cellar risk assessment", 250],
+   ["dps_designation", "Designated premises supervisor", null]
+  ],
+  "holiday": [
+   [1, 160, 5],
+   [2, 135, 4],
+   [3, 120, 5],
+   [4, 185, 3],
+   [5, 150, 4],
+   [6, 110, 2],
+   [8, 128, 5],
+   [9, 170, 3]
+  ]
  }
 }
