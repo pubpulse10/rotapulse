@@ -9,7 +9,6 @@ rep can show clocking in without a second login.
 
 import random
 from datetime import datetime, timedelta
-from urllib.parse import urlparse
 
 from app import config, db, demo
 
@@ -26,8 +25,11 @@ BLOCKED = {
     # Messages.
     "rota_grid.notify_week": "ALL", "rota_grid.notify_week_changes": "ALL",
     "rota_grid.notify_open_shift": "ALL",
-    # Server to server. TaskPulse will need internal.clock_status when it joins.
-    "internal.*": "ALL",
+    # Server to server. Not internal.clock_status: the demo TaskPulse asks it
+    # who is clocked in. It still needs the demo's own shared secret.
+    **{f"internal.{name}": "ALL" for name in (
+        "access", "link_apply", "link_snapshot", "link_state", "link_status", "mail_status",
+        "notify_status", "run_shift_notifications", "staff_suite", "venues_comp", "venues_delete")},
 }
 SENDS = {"admin_config.create_staff", "admin_config.resend_invite", "rota_grid.notify_week",
          "rota_grid.notify_week_changes", "rota_grid.notify_open_shift"}
@@ -213,28 +215,11 @@ def page_note(endpoint):
     return note
 
 
-def _check_password(email, password):
-    """The owner's pub id if the demo PricePulse knows this login, None if it
-    doesn't. The Hub signs people in the same way."""
-    import requests
-
-    # A sleeping PricePulse takes up to a minute to answer.
-    resp = requests.post(f"{config.PRICEPULSE_INTERNAL_URL}/internal/verify-login",
-                         json={"email": email, "password": password}, timeout=75,
-                         headers={"Authorization": f"Bearer {config.INTERNAL_API_SECRET}"})
-    if resp.status_code == 401:
-        return None
-    resp.raise_for_status()
-    return resp.json()["pub_id"]
-
-
 def install(app):
     import flask
-    import requests
 
     from app import media
     from app.extensions import limiter
-    from app.rota_login import _safe_next
     from app.venues import _slugify
 
     slug = _slugify(demo.pub()["pub"]["name"])
@@ -256,30 +241,7 @@ def install(app):
             return flask.redirect(flask.url_for("staff_portal.home", slug=slug))
         return None
 
-    @app.route("/demo/sign-in", methods=["GET", "POST"])
-    @limiter.limit("10 per minute; 100 per hour", methods=["POST"])
-    def demo_sign_in():
-        if flask.request.method == "POST":
-            email = flask.request.form.get("email", "").strip().lower()
-            try:
-                pub_id = _check_password(email, flask.request.form.get("password", ""))
-            except (requests.RequestException, ValueError, KeyError):
-                flask.flash("Couldn't check that login. PricePulse may still be waking up: "
-                            "wait a minute and try again.", "error")
-                return flask.render_template("demo_sign_in.html")
-            if pub_id is None:
-                flask.flash("Invalid email or password.", "error")
-                return flask.render_template("demo_sign_in.html")
-            flask.session.clear()
-            flask.session.permanent = True
-            flask.session["pub_id"] = pub_id
-            flask.session["landlord_email"] = email
-            # `next` arrives as a full address. Keep it only if it is ours.
-            going = urlparse(flask.request.args.get("next", ""))
-            path = going.path + (f"?{going.query}" if going.query else "")
-            ours = going.netloc in ("", flask.request.host) and _safe_next(path)
-            return flask.redirect(path if ours else "/")
-        return flask.render_template("demo_sign_in.html")
+    demo.add_owner_sign_in(app, config, limiter, "RotaPulse")
 
     @app.route("/demo/switch", methods=["POST"])
     def demo_switch():

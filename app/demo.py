@@ -37,7 +37,7 @@ DEMO_DIR = BASE_DIR / "data" / "demo"
 PUB_FILE = Path(__file__).resolve().parent / "demo_pub.json"
 # The fictional pub's data must be the same in every repo. tests/test_demo.py
 # checks each copy against this.
-PUB_FILE_SHA256 = "a703aa53a2655536386c3a65dcc2fce4dbfcf72ef721c9e9a6c247150efb2e3a"
+PUB_FILE_SHA256 = "48667492ce6edf91f840380a7b83371b9e69fcea426484f742214147387cb80e"
 
 # The only databases a demo may load or reset.
 NAMED_DEMO_DATABASES = frozenset(f"{a}-demo.db" for a in (
@@ -246,3 +246,86 @@ def install(app, config):
         return resp
 
     demo_data.install(app)
+
+
+# --- Signing the owner in --------------------------------------------------
+# The live apps share one cookie, so only the Hub and PricePulse have a login.
+# The demo's free web addresses can't share cookies, so each other app gets a
+# login page of its own. Called from that app's demo_data.install().
+
+SIGN_IN_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in: {{ app_name }} demo</title>
+<style>
+body{margin:0;background:#f3f5f7;color:#06223b;font:16px/1.5 system-ui,sans-serif}
+main{max-width:360px;margin:8vh auto;padding:28px;background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(6,34,59,.12)}
+h1{font-size:22px;margin:0 0 4px}p{margin:0 0 18px;color:#4a5b6a}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input{box-sizing:border-box;width:100%;padding:12px;font:inherit;border:1px solid #9aa8b5;border-radius:8px}
+button{width:100%;margin-top:20px;padding:13px;font:600 16px system-ui,sans-serif;color:#fff;background:#06223b;border:0;border-radius:8px;cursor:pointer}
+.problem{background:#fdecea;color:#8a1c12;padding:10px 12px;border-radius:8px}
+</style></head><body><main>
+<h1>Log in to the {{ app_name }} demo</h1>
+<p>Use the same email and password as the PricePulse demo.</p>
+{% if problem %}<p class="problem" role="alert">{{ problem }}</p>{% endif %}
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="email">Email</label>
+<input type="email" id="email" name="email" value="{{ email }}" autocomplete="username" required>
+<label for="password">Password</label>
+<input type="password" id="password" name="password" autocomplete="current-password" required>
+<button type="submit">Log in</button>
+</form></main></body></html>"""
+
+
+def check_password(config, email, password):
+    """The owner's pub id if the demo PricePulse knows this login, None if it
+    doesn't. The Hub signs people in the same way."""
+    import requests
+
+    # A sleeping PricePulse takes up to a minute to answer.
+    resp = requests.post(f"{config.PRICEPULSE_INTERNAL_URL}/internal/verify-login",
+                         json={"email": email, "password": password}, timeout=75,
+                         headers={"Authorization": f"Bearer {config.INTERNAL_API_SECRET}"})
+    if resp.status_code == 401:
+        return None
+    resp.raise_for_status()
+    return resp.json()["pub_id"]
+
+
+def _own_path(target, host):
+    """`next` arrives as a full address. Keep it only if it is ours."""
+    from urllib.parse import urlparse
+
+    going = urlparse(target)
+    path = going.path + (f"?{going.query}" if going.query else "")
+    ours = (going.netloc in ("", host) and path.startswith("/")
+            and not path.startswith("//") and "\\" not in path)
+    return path if ours else "/"
+
+
+def add_owner_sign_in(app, config, limiter, app_name):
+    import flask
+    import requests
+
+    @app.route("/demo/sign-in", methods=["GET", "POST"])
+    @limiter.limit("10 per minute; 100 per hour", methods=["POST"])
+    def demo_sign_in():
+        problem, email = None, ""
+        if flask.request.method == "POST":
+            email = flask.request.form.get("email", "").strip().lower()
+            try:
+                pub_id = check_password(config, email, flask.request.form.get("password", ""))
+                problem = "Invalid email or password."
+            except (requests.RequestException, ValueError, KeyError):
+                pub_id = None
+                problem = ("Couldn't check that login. PricePulse may still be waking up: "
+                           "wait a minute and try again.")
+            if pub_id is not None:
+                flask.session.clear()
+                flask.session.permanent = True
+                flask.session["pub_id"] = pub_id
+                flask.session["landlord_email"] = email
+                return flask.redirect(_own_path(flask.request.args.get("next", ""), flask.request.host))
+        return flask.render_template_string(SIGN_IN_PAGE, app_name=app_name, problem=problem, email=email)

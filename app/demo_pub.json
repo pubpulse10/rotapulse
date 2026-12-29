@@ -651,5 +651,316 @@
    "from": 18,
    "to": 24
   }
+ },
+ "taskpulse": {
+  "weeks": 12,
+  "lists": [
+   {
+    "name": "Opening",
+    "expected": "10:00",
+    "tasks": [
+     "Check cellar temperature",
+     "Check fridge temperatures",
+     "Clean and restock bar",
+     "Check toilets",
+     "Float in till",
+     "Put out A-boards",
+     "Check for allergens update",
+     "Unlock fire exits"
+    ],
+    "weekly": [
+     {
+      "task": "Line cleaning",
+      "day": "mon"
+     }
+    ],
+    "paused": [
+     "Put up sunshades"
+    ]
+   },
+   {
+    "name": "Closing",
+    "expected": "23:00",
+    "tasks": [
+     "Clean drip trays",
+     "Empty glass washer",
+     "Cash up",
+     "Check toilets",
+     "Clear outside tables",
+     "Lock fire exits",
+     "Switch off gas",
+     "Set alarm"
+    ],
+    "weekly": [],
+    "paused": []
+   }
+  ],
+  "yesterday": {
+   "list": "Closing",
+   "not_done": "Clear outside tables",
+   "reason": "Heavy rain, will do first thing",
+   "note": "Bottle fridge 2 running warm at 8C. Engineer booked for 2pm."
+  }
+ },
+ "diarypulse": {
+  "repeat_weeks_back": 4,
+  "repeat_weeks_ahead": 8,
+  "repeats": [
+   {
+    "kind": "regular",
+    "type": "Stock delivery",
+    "title": "Deliveries",
+    "day": "tue",
+    "time": null
+   },
+   {
+    "kind": "pub_event",
+    "type": "Quiz night",
+    "title": "Quiz night",
+    "day": "thu",
+    "time": "20:00"
+   }
+  ],
+  "reminder": {
+   "title": "Fridge engineer",
+   "time": "14:00"
+  },
+  "callback": {
+   "customer": {
+    "name": "Harriet Quill",
+    "phone": "07700 900120",
+    "email": "harriet@example.com"
+   },
+   "type": "Reception",
+   "title": "Harriet Quill: wedding reception",
+   "guests": 80,
+   "note": "Wedding reception enquiry, 80 guests"
+  },
+  "band": {
+   "title": "Live band: The Overdue Invoices",
+   "type": "Live band",
+   "day": "sat",
+   "time": "21:00"
+  },
+  "bookings": [
+   {
+    "customer": {
+     "name": "Rowan Tuckwell",
+     "phone": "07700 900121",
+     "email": "rowan@example.com"
+    },
+    "type": "Birthday",
+    "next": "sun",
+    "segment": "afternoon",
+    "guests": 35,
+    "note": "Buffet",
+    "price": 525,
+    "paid": 150,
+    "method": "card"
+   },
+   {
+    "customer": {
+     "name": "Imogen Sale",
+     "phone": "07700 900122",
+     "email": "imogen@example.com"
+    },
+    "type": "Anniversary",
+    "week": 2,
+    "day": "fri",
+    "segment": "evening",
+    "guests": 50,
+    "note": "Buffet",
+    "price": 800,
+    "paid": 800,
+    "method": "bank transfer"
+   }
+  ],
+  "web_enquiry": {
+   "customer": {
+    "name": "Marketon Traders' Group",
+    "phone": "01632 960120",
+    "email": "traders@example.com"
+   },
+   "type": "Meeting",
+   "week": 3,
+   "day": "wed",
+   "segment": "morning",
+   "guests": 14
+  },
+  "important_date": {
+   "title": "Insurance renewal",
+   "type": "Insurance renewal",
+   "week": 6
+  },
+  "past": [
+   {
+    "weeks_ago": 2,
+    "day": "sat",
+    "segment": "evening",
+    "customer": {
+     "name": "Beatrix Fenwold",
+     "phone": "07700 900130",
+     "email": "beatrix@example.com"
+    },
+    "type": "Birthday",
+    "guests": 40,
+    "price": 600,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 4,
+    "day": "fri",
+    "segment": "evening",
+    "customer": {
+     "name": "Edwin Farrowby",
+     "phone": "07700 900131",
+     "email": "edwin@example.com"
+    },
+    "type": "Anniversary",
+    "guests": 30,
+    "price": 480,
+    "method": "bank transfer"
+   },
+   {
+    "weeks_ago": 6,
+    "day": "wed",
+    "segment": "morning",
+    "customer": {
+     "name": "Nora Pettiver",
+     "phone": "07700 900132",
+     "email": "nora@example.com"
+    },
+    "type": "Meeting",
+    "guests": 12,
+    "price": 90,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 8,
+    "day": "sun",
+    "segment": "afternoon",
+    "customer": {
+     "name": "Callista Wrenfield",
+     "phone": "07700 900133",
+     "email": "callista@example.com"
+    },
+    "type": "Birthday",
+    "guests": 25,
+    "price": 375,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 10,
+    "day": "thu",
+    "segment": "afternoon",
+    "customer": {
+     "name": "Desmond Quarrie",
+     "phone": "07700 900134",
+     "email": "desmond@example.com"
+    },
+    "type": "Wake",
+    "guests": 45,
+    "price": 540,
+    "method": "bank transfer"
+   },
+   {
+    "weeks_ago": 12,
+    "day": "sat",
+    "segment": "evening",
+    "customer": {
+     "name": "Tabitha Lowmoor",
+     "phone": "07700 900135",
+     "email": "tabitha@example.com"
+    },
+    "type": "Reception",
+    "guests": 70,
+    "price": 1190,
+    "method": "bank transfer"
+   },
+   {
+    "weeks_ago": 14,
+    "day": "fri",
+    "segment": "evening",
+    "customer": {
+     "name": "Giles Abernook",
+     "phone": "07700 900136",
+     "email": "giles@example.com"
+    },
+    "type": "Birthday",
+    "guests": 50,
+    "price": 750,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 16,
+    "day": "tue",
+    "segment": "afternoon",
+    "customer": {
+     "name": "Ottilie Marshgate",
+     "phone": "07700 900137",
+     "email": "ottilie@example.com"
+    },
+    "type": "Wake",
+    "guests": 35,
+    "price": 420,
+    "method": "cash"
+   },
+   {
+    "weeks_ago": 18,
+    "day": "sat",
+    "segment": "evening",
+    "customer": {
+     "name": "Ruben Castlemere",
+     "phone": "07700 900138",
+     "email": "ruben@example.com"
+    },
+    "type": "Anniversary",
+    "guests": 60,
+    "price": 960,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 20,
+    "day": "sun",
+    "segment": "afternoon",
+    "customer": {
+     "name": "Fergus Dunmallow",
+     "phone": "07700 900139",
+     "email": "fergus@example.com"
+    },
+    "type": "Birthday",
+    "guests": 20,
+    "price": 300,
+    "method": "cash"
+   },
+   {
+    "weeks_ago": 22,
+    "day": "wed",
+    "segment": "morning",
+    "customer": {
+     "name": "Posy Thornwick",
+     "phone": "07700 900140",
+     "email": "posy@example.com"
+    },
+    "type": "Meeting",
+    "guests": 16,
+    "price": 120,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 25,
+    "day": "fri",
+    "segment": "evening",
+    "customer": {
+     "name": "Hamish Ravenscar",
+     "phone": "07700 900141",
+     "email": "hamish@example.com"
+    },
+    "type": "Reception",
+    "guests": 65,
+    "price": 1105,
+    "method": "bank transfer"
+   }
+  ]
  }
 }

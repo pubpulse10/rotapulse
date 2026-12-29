@@ -92,9 +92,9 @@ A rep's demo is this same code deployed a second time, in its own Render workspa
   `BLOCKED` there. A new external service needs its key prefix in `demo.FORBIDDEN_PREFIXES`.
 - The `Demo` GitHub workflow checks on every push that the demo still loads, and updates it
   overnight if the app changed.
-- Two demo-only doors, in `app/demo_data.py`: `/demo/sign-in` for the owner (checked by the demo
+- Two demo-only doors: `/demo/sign-in` for the owner (`demo.add_owner_sign_in`, checked by the demo
   PricePulse, as the Hub does; live has only the shared cookie, which Render's own addresses
-  can't share), and the "See it as ..." button, which switches to the member of staff who starts
+  can't share), and the "See it as ..." button in `app/demo_data.py`, which switches to the member of staff who starts
   latest today so the rep can clock in. Neither route exists in live.
 
 ## Decisions

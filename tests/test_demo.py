@@ -114,7 +114,7 @@ t = demo.today(); monday = t - timedelta(days=t.weekday())
 week = lambda n: monday + timedelta(weeks=n)
 rules = {r.endpoint: r.rule.replace("<slug>", "the-pulse-profit") for r in app.url_map.iter_rules()}
 RIGHT = {"email": "alex@example.com", "password": "right"}
-demo_data._check_password = lambda e, p: 1 if (e, p) == tuple(RIGHT.values()) else None
+demo.check_password = lambda config, e, p: 1 if (e, p) == tuple(RIGHT.values()) else None
 def signed_in():
     c = app.test_client()
     r = c.post("/demo/sign-in", data=RIGHT)
@@ -186,11 +186,13 @@ count = lambda: [one("SELECT COUNT(*) FROM week_notification"), one("SELECT COUN
 before = count()
 sends = [told("rota_grid.notify_week", week=week(2).isoformat()),
          told("admin_config.create_staff", name="New Person", email="x@example.com")]
-print(json.dumps({"bad": bad, "off": off, "sends": sends, "unchanged": before == count(),
+internal = [e for e in rules if e.startswith("internal.") and e not in demo_data.BLOCKED]
+print(json.dumps({"bad": bad, "off": off, "internal": internal, "sends": sends, "unchanged": before == count(),
   "pay": c.post(rules["billing.upgrade"]).headers.get("Location"),
   "cookie": app.config["SESSION_COOKIE_NAME"]}))"""))
     assert out["bad"] == []
     assert set(out["off"].values()) == {403}
+    assert out["internal"] == ["internal.clock_status"]
     assert out["sends"] == [True, True] and out["unchanged"]
     assert out["pay"] == "/"
     assert out["cookie"] == "pubpulse_demo_session"
@@ -207,9 +209,9 @@ def lands(target):
     c = app.test_client()
     return c.post("/demo/sign-in", query_string={"next": target}, data=RIGHT).headers["Location"]
 landed = [lands("http://localhost" + grid + "?week=2026-01-05"), lands("https://evil.example/x"), lands("//evil.example")]
-def down(e, p):
+def down(config, e, p):
     import requests; raise requests.ConnectionError()
-demo_data._check_password = down
+demo.check_password = down
 asleep = c.post("/demo/sign-in", data=RIGHT).get_data(as_text=True)
 print(json.dumps({"first": first, "wrong": wrong.status_code, "still": still, "lands": landed,
   "asleep": "waking up" in asleep}))"""))
