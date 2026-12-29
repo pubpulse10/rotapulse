@@ -22,7 +22,11 @@ from pathlib import Path
 
 import flask
 
+from app import demo
+
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "rotapulse.db"
+# The sales demo has a database of its own (app/demo.py). Live is untouched.
+DB_PATH = demo.db_path("rotapulse", DB_PATH)
 
 SCHEMA = """
 -- ---------- Identity / venue layer (spec §2.1) ----------

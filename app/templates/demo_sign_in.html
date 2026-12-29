@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in — RotaPulse demo{% endblock %}
+{% block content %}
+<div class="panel narrow">
+  <h1>Log in to the demo</h1>
+  <p class="hint">Use the same email and password as the PricePulse demo.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required>
+    <button type="submit" class="btn-primary">Log in</button>
+  </form>
+</div>
+{% endblock %}

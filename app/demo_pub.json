@@ -1,0 +1,655 @@
+{
+ "_note": "Everything here is invented. pubpulse-hub holds the original; other repos carry an identical copy. After a change, update PUB_FILE_SHA256 in app/demo.py everywhere.",
+ "pub": {
+  "id": 1,
+  "name": "The Pulse & Profit",
+  "address": "1 Example Street, Marketon",
+  "postcode": "ZZ99 9ZZ",
+  "phone": "01632 960100"
+ },
+ "owner": {
+  "first_name": "Alex",
+  "last_name": "Penrose",
+  "email": "alex@example.com"
+ },
+ "staff": [
+  {
+   "id": 1,
+   "name": "Morgan Ellery",
+   "role": "General Manager",
+   "hourly_rate": 18.5,
+   "level": "manager",
+   "email": "morgan@example.com",
+   "mobile": "07700 900100"
+  },
+  {
+   "id": 2,
+   "name": "Priya Vance",
+   "role": "Assistant Manager",
+   "hourly_rate": 16.0,
+   "level": "manager",
+   "email": "priya@example.com",
+   "mobile": "07700 900101"
+  },
+  {
+   "id": 3,
+   "name": "Tom Harcastle",
+   "role": "Bar Supervisor",
+   "hourly_rate": 15.0,
+   "level": "staff",
+   "email": "tom@example.com",
+   "mobile": "07700 900102"
+  },
+  {
+   "id": 4,
+   "name": "Sam Oakden",
+   "role": "Cellar & Bar",
+   "hourly_rate": 14.25,
+   "level": "staff",
+   "email": "sam@example.com",
+   "mobile": "07700 900103"
+  },
+  {
+   "id": 5,
+   "name": "Jess Adeyemi",
+   "role": "Bar Staff",
+   "hourly_rate": 13.75,
+   "level": "staff",
+   "email": "jess@example.com",
+   "mobile": "07700 900104"
+  },
+  {
+   "id": 6,
+   "name": "Callum Frost",
+   "role": "Bar Staff",
+   "hourly_rate": 13.75,
+   "level": "staff",
+   "email": "callum@example.com",
+   "mobile": "07700 900105"
+  },
+  {
+   "id": 7,
+   "name": "Ellie Marlow",
+   "role": "Bar Staff",
+   "hourly_rate": 12.25,
+   "level": "staff",
+   "email": "ellie@example.com",
+   "mobile": "07700 900106"
+  },
+  {
+   "id": 8,
+   "name": "Dan Winterbourne",
+   "role": "Chef",
+   "hourly_rate": 17.5,
+   "level": "staff",
+   "email": "dan@example.com",
+   "mobile": "07700 900107"
+  },
+  {
+   "id": 9,
+   "name": "Marta Lindqvist",
+   "role": "Kitchen Assistant",
+   "hourly_rate": 13.75,
+   "level": "staff",
+   "email": "marta@example.com",
+   "mobile": "07700 900108"
+  }
+ ],
+ "pricepulse": {
+  "weeks": 65,
+  "suppliers": [
+   {
+    "key": "hopwhistle",
+    "name": "Hopwhistle Ales",
+    "prefix": "HA",
+    "email": "hopwhistle@example.com"
+   },
+   {
+    "key": "cratewell",
+    "name": "Cratewell Wholesale",
+    "prefix": "CW",
+    "email": "cratewell@example.com"
+   },
+   {
+    "key": "larderby",
+    "name": "Larderby Foods",
+    "prefix": "LF",
+    "email": "larderby@example.com"
+   },
+   {
+    "key": "ledgerfield",
+    "name": "Ledgerfield Drinks",
+    "prefix": "LD",
+    "email": "ledgerfield@example.com"
+   }
+  ],
+  "products": [
+   {
+    "name": "House Bitter",
+    "supplier": "hopwhistle",
+    "qty": 2,
+    "when": "weekly",
+    "price": 98.0,
+    "change": {
+     "price": 102.0,
+     "from_week": -30
+    },
+    "line": "House Bitter 4.0% 9g Cask",
+    "format": "Cask",
+    "type": "Ale",
+    "size": 40915,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Amber Lager",
+    "supplier": "ledgerfield",
+    "qty": 3,
+    "when": "weekly",
+    "price": 142.0,
+    "change": {
+     "price": 151.0,
+     "from_week": -1
+    },
+    "line": "Amber Lager 4.2% 11g Keg",
+    "type": "Lager",
+    "format": "Keg",
+    "size": 50,
+    "unit": "l",
+    "pack": 1
+   },
+   {
+    "name": "Premium Lager",
+    "supplier": "ledgerfield",
+    "qty": 1,
+    "when": "weekly",
+    "price": 168.0,
+    "change": {
+     "price": 174.0,
+     "from_week": -26
+    },
+    "line": "Premium Lager 5.0% 11g Keg",
+    "type": "Lager",
+    "format": "Keg",
+    "size": 50,
+    "unit": "l",
+    "pack": 1
+   },
+   {
+    "name": "Stout",
+    "supplier": "ledgerfield",
+    "qty": 2,
+    "when": "even",
+    "price": 164.0,
+    "change": {
+     "price": 171.5,
+     "from_week": -8
+    },
+    "line": "Stout 4.2% 11g Keg",
+    "type": "Stout",
+    "format": "Keg",
+    "size": 50,
+    "unit": "l",
+    "pack": 1
+   },
+   {
+    "name": "Dry Cider",
+    "supplier": "ledgerfield",
+    "qty": 1,
+    "when": "weekly",
+    "price": 131.0,
+    "change": {
+     "price": 135.0,
+     "from_week": -20
+    },
+    "line": "Dry Cider 4.5% 11g Keg",
+    "type": "Cider",
+    "format": "Keg",
+    "size": 50,
+    "unit": "l",
+    "pack": 1
+   },
+   {
+    "name": "Salted Crisps",
+    "supplier": "larderby",
+    "qty": 3,
+    "when": "even",
+    "price": 18.6,
+    "change": {
+     "price": 19.8,
+     "from_week": -14
+    },
+    "line": "Salted Crisps 32x40g",
+    "format": "Box",
+    "type": "Snacks & Food",
+    "size": 40,
+    "unit": "g",
+    "pack": 32
+   },
+   {
+    "name": "Dry Roasted Peanuts",
+    "supplier": "larderby",
+    "qty": 1,
+    "when": "even",
+    "price": 14.9,
+    "change": null,
+    "line": "Dry Roasted Peanuts 24x50g",
+    "format": "Card",
+    "type": "Snacks & Food",
+    "size": 50,
+    "unit": "g",
+    "pack": 24
+   }
+  ],
+  "guest_ales": {
+   "supplier": "hopwhistle",
+   "qty": 1,
+   "price": 105.0,
+   "change": {
+    "price": 109.0,
+    "from_week": -26
+   },
+   "rotation": [
+    "Invoice Amber 4.2% 9g Cask",
+    "Ledger Gold 4.0% 9g Cask",
+    "Tally Stout 4.8% 9g Cask",
+    "Rota Rye 4.6% 9g Cask",
+    "Checklist Pale 3.9% 9g Cask",
+    "Margin Call Mild 3.7% 9g Cask"
+   ]
+  },
+  "two_supplier_products": [
+   {
+    "name": "London Dry Gin",
+    "line": "London Dry Gin 70cl",
+    "qty": 3,
+    "ledgerfield": 15.6,
+    "ledgerfield_change": null,
+    "cratewell": 17.1,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Spirits",
+    "size": 700,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Vodka",
+    "line": "Vodka 70cl",
+    "qty": 3,
+    "ledgerfield": 15.9,
+    "ledgerfield_change": {
+     "price": 16.8,
+     "from_week": -10
+    },
+    "cratewell": 14.7,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Spirits",
+    "size": 700,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Spiced Rum",
+    "line": "Spiced Rum 70cl",
+    "qty": 2,
+    "ledgerfield": 17.8,
+    "ledgerfield_change": null,
+    "cratewell": 16.4,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Spirits",
+    "size": 700,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Blended Whisky",
+    "line": "Blended Whisky 70cl",
+    "qty": 1,
+    "ledgerfield": 16.9,
+    "ledgerfield_change": null,
+    "cratewell": 18.2,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Spirits",
+    "size": 700,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Coffee Liqueur",
+    "line": "Coffee Liqueur 70cl",
+    "qty": 1,
+    "ledgerfield": 17.5,
+    "ledgerfield_change": null,
+    "cratewell": 15.95,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Liqueurs & Shots",
+    "size": 700,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Tonic Water",
+    "line": "Tonic Water 24x200ml",
+    "qty": 4,
+    "ledgerfield": 12.4,
+    "ledgerfield_change": {
+     "price": 13.6,
+     "from_week": -6
+    },
+    "cratewell": 11.2,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Mixers",
+    "size": 200,
+    "unit": "ml",
+    "pack": 24
+   },
+   {
+    "name": "Cola",
+    "line": "Cola 24x330ml",
+    "qty": 3,
+    "ledgerfield": 13.8,
+    "ledgerfield_change": null,
+    "cratewell": 15.1,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Soft Drinks",
+    "size": 330,
+    "unit": "ml",
+    "pack": 24
+   },
+   {
+    "name": "Pinot Grigio",
+    "line": "Pinot Grigio 6x750ml",
+    "qty": 3,
+    "ledgerfield": 33.0,
+    "ledgerfield_change": null,
+    "cratewell": 29.4,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Wine",
+    "size": 750,
+    "unit": "ml",
+    "pack": 6
+   },
+   {
+    "name": "Merlot",
+    "line": "Merlot 6x750ml",
+    "qty": 2,
+    "ledgerfield": 29.7,
+    "ledgerfield_change": null,
+    "cratewell": 32.4,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Wine",
+    "size": 750,
+    "unit": "ml",
+    "pack": 6
+   },
+   {
+    "name": "Prosecco",
+    "line": "Prosecco 6x750ml",
+    "qty": 2,
+    "ledgerfield": 41.4,
+    "ledgerfield_change": null,
+    "cratewell": 37.8,
+    "cratewell_change": {
+     "price": 39.9,
+     "from_week": -3
+    },
+    "format": "Bottle",
+    "type": "Wine",
+    "size": 750,
+    "unit": "ml",
+    "pack": 6
+   }
+  ],
+  "food": [
+   {
+    "name": "Thick Cut Chips",
+    "line": "Thick Cut Chips case",
+    "supplier": "larderby",
+    "qty": 6,
+    "when": "weekly",
+    "price": 11.8,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Beef Burgers",
+    "line": "Beef Burgers 6oz case",
+    "supplier": "larderby",
+    "qty": 2,
+    "when": "weekly",
+    "price": 36.8,
+    "change": {
+     "price": 38.5,
+     "from_week": -18
+    },
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Battered Cod Fillets",
+    "line": "Battered Cod Fillets case",
+    "supplier": "larderby",
+    "qty": 3,
+    "when": "weekly",
+    "price": 49.0,
+    "change": {
+     "price": 52.0,
+     "from_week": -22
+    },
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Chicken Breast",
+    "line": "Chicken Breast case",
+    "supplier": "larderby",
+    "qty": 4,
+    "when": "weekly",
+    "price": 30.2,
+    "change": {
+     "price": 31.5,
+     "from_week": -27
+    },
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Rump Steak",
+    "line": "Rump Steak 8oz case",
+    "supplier": "larderby",
+    "qty": 2,
+    "when": "weekly",
+    "price": 78.0,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Beef Roasting Joint",
+    "line": "Beef Roasting Joint",
+    "supplier": "larderby",
+    "qty": 2,
+    "when": "weekly",
+    "price": 58.0,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Brioche Buns",
+    "line": "Brioche Buns case",
+    "supplier": "larderby",
+    "qty": 2,
+    "when": "weekly",
+    "price": 14.2,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Garden Peas",
+    "line": "Garden Peas bag",
+    "supplier": "larderby",
+    "qty": 1,
+    "when": "weekly",
+    "price": 10.4,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Mature Cheddar",
+    "line": "Mature Cheddar block",
+    "supplier": "larderby",
+    "qty": 1,
+    "when": "weekly",
+    "price": 33.0,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Seasonal Veg Box",
+    "line": "Seasonal Veg Box",
+    "supplier": "larderby",
+    "qty": 3,
+    "when": "weekly",
+    "price": 24.0,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   }
+  ],
+  "advisor": {
+   "lager_target_gp": 58,
+   "lager_wastage": 5,
+   "amber_lager_pint": 4.9
+  },
+  "sample_invoice": {
+   "House Bitter": 106.0
+  }
+ },
+ "rotapulse": {
+  "weeks_back": 13,
+  "weeks_ahead": 2,
+  "target_staff_cost_percent": 32,
+  "latitude": 52.6286,
+  "longitude": 1.2923,
+  "predicted_turnover_this_week": 10400,
+  "actual_turnover_last_week": 10150,
+  "pattern": {
+   "mon": [
+    {"staff": 1, "from": 10, "to": 18},
+    {"staff": 3, "from": 17, "to": 23}
+   ],
+   "tue": [
+    {"staff": 4, "from": 10, "to": 17},
+    {"staff": 5, "from": 17, "to": 23}
+   ],
+   "wed": [
+    {"staff": 1, "from": 10, "to": 18},
+    {"staff": 8, "from": 11, "to": 20},
+    {"staff": 3, "from": 17, "to": 23}
+   ],
+   "thu": [
+    {"staff": 4, "from": 10, "to": 17},
+    {"staff": 8, "from": 11, "to": 20},
+    {"staff": 2, "from": 16, "to": 23},
+    {"staff": 6, "from": 18, "to": 23}
+   ],
+   "fri": [
+    {"staff": 1, "from": 10, "to": 18},
+    {"staff": 8, "from": 12, "to": 21},
+    {"staff": 9, "from": 16, "to": 21},
+    {"staff": 2, "from": 16, "to": 24},
+    {"staff": 5, "from": 18, "to": 24},
+    {"staff": 7, "from": 18, "to": 24}
+   ],
+   "sat": [
+    {"staff": 4, "from": 10, "to": 18},
+    {"staff": 8, "from": 12, "to": 21},
+    {"staff": 9, "from": 12, "to": 21},
+    {"staff": 2, "from": 16, "to": 24},
+    {"staff": 3, "from": 16, "to": 24},
+    {"staff": 6, "from": 18, "to": 24},
+    {"staff": 7, "from": 18, "to": 24}
+   ],
+   "sun": [
+    {"staff": 1, "from": 10, "to": 18},
+    {"staff": 8, "from": 10, "to": 18},
+    {"staff": 9, "from": 11, "to": 17},
+    {"staff": 5, "from": 12, "to": 20},
+    {"staff": 3, "from": 16, "to": 22}
+   ]
+  },
+  "leave": {
+   "staff": 6,
+   "week": 3,
+   "from": "thu",
+   "to": "sat"
+  },
+  "swap": {
+   "from": 5,
+   "to": 6,
+   "week": 1,
+   "day": "fri"
+  },
+  "open_shift": {
+   "role": "Bar Staff",
+   "week": 1,
+   "day": "sat",
+   "from": 18,
+   "to": 24
+  }
+ }
+}

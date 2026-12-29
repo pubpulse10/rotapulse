@@ -76,7 +76,36 @@ re-deciding something already recorded here.
   loudly if a new route argument appears that it doesn't know how to fill. A new route is
   covered automatically; don't exempt one to make it pass.
 
+## The sales demo ("The Pulse & Profit")
+
+A rep's demo is this same code deployed a second time, in its own Render workspace, with
+`DEMO_MODE=1` (`app/demo.py`, `app/demo_data.py`). Brief: `docs/demo-pub-brief.md` in `pubpulse-hub`. Off, it does nothing.
+
+- **Never set `DEMO_MODE` in live, and never give the demo a live key or address.** It refuses to
+  start with one. The keys that matter most are the Litestream/R2 ones: with those, an empty demo
+  disk would restore live data and then stream demo data over the live backups.
+- The demo pub is **never** created in live, and live data is **never** copied into the demo.
+- Everything in it is invented and comes from `app/demo_pub.json`. The original is in
+  `pubpulse-hub`; every other repo has an identical copy, checked by `tests/test_demo.py`.
+- **For every feature, ask: does the demo need data for this?** If so, add it to
+  `app/demo_data.py`. Does it send, charge, invite or touch an account? Add its route to
+  `BLOCKED` there. A new external service needs its key prefix in `demo.FORBIDDEN_PREFIXES`.
+- The `Demo` GitHub workflow checks on every push that the demo still loads, and updates it
+  overnight if the app changed.
+- Two demo-only doors, in `app/demo_data.py`: `/demo/sign-in` for the owner (checked by the demo
+  PricePulse, as the Hub does; live has only the shared cookie, which Render's own addresses
+  can't share), and the "See it as ..." button, which switches to the member of staff who starts
+  latest today so the rep can clock in. Neither route exists in live.
+
 ## Decisions
+
+### 2026-12-29 — The sales demo ("The Pulse & Profit")
+
+The why and the shared rules are Hub D56. RotaPulse's part: 13 past weeks, this week and two
+ahead, dated from today, all from `app/demo_pub.json`. Last week's clock-ins are exact so the
+dashboard gives the brief's 32.3%; earlier ones vary by a few minutes. The last week is left
+un-notified so the rep has something to press. On staff pages the browser's location is answered
+with the pub's own, so clocking in confirms anywhere and the tablet never asks.
 
 ### 2026-12-10 — HR-Pulse link, Phase 1 (RotaPulse's half)
 
