@@ -37,7 +37,7 @@ DEMO_DIR = BASE_DIR / "data" / "demo"
 PUB_FILE = Path(__file__).resolve().parent / "demo_pub.json"
 # The fictional pub's data must be the same in every repo. tests/test_demo.py
 # checks each copy against this.
-PUB_FILE_SHA256 = "48667492ce6edf91f840380a7b83371b9e69fcea426484f742214147387cb80e"
+PUB_FILE_SHA256 = "c0cff38478d21ddc0765d2448fddcd430d9a4c0fe5a80383aec5a2395fa7f1e6"
 
 # The only databases a demo may load or reset.
 NAMED_DEMO_DATABASES = frozenset(f"{a}-demo.db" for a in (

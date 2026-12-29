@@ -962,5 +962,78 @@
     "method": "bank transfer"
    }
   ]
+ },
+ "barpulse": {
+  "cocktail": {
+   "copy_of": "espresso-martini",
+   "name": "The Pulse Espresso Martini",
+   "glass": "coupe",
+   "price": 9.5,
+   "lines": [
+    ["vodka", 50],
+    ["coffee-liqueur", 25],
+    ["espresso", 25],
+    ["sugar-syrup", 10]
+   ],
+   "steps": [
+    "Chill a coupe glass",
+    "Fill shaker with ice",
+    "Add 50ml vodka and 25ml coffee liqueur",
+    "Add 25ml espresso and 10ml sugar syrup",
+    "Shake hard for 10 seconds",
+    "Double strain into the chilled glass",
+    "Garnish with 3 coffee beans"
+   ],
+   "garnishes": [
+    "coffee-beans"
+   ]
+  },
+  "links": {
+   "vodka": "Vodka",
+   "coffee-liqueur": "Coffee Liqueur"
+  },
+  "made_in_house": [
+   {
+    "ingredient": "espresso",
+    "pence": 30,
+    "ml": 25
+   },
+   {
+    "ingredient": "sugar-syrup",
+    "pence": 5,
+    "ml": 10
+   }
+  ]
+ },
+ "perkpulse": {
+  "weeks": 13,
+  "members": 240,
+  "nearly_there": 6,
+  "visits_needed": 10,
+  "day_share": {
+   "mon": 5,
+   "tue": 6,
+   "wed": 8,
+   "thu": 13,
+   "fri": 22,
+   "sat": 27,
+   "sun": 19
+  },
+  "reward": {
+   "name": "Free drink",
+   "menu_value": 4.9,
+   "cost": 1.2
+  },
+  "welcome": {
+   "name": "Free soft drink",
+   "menu_value": 2.5,
+   "cost": 0.3
+  },
+  "gift": {
+   "name": "Free bar snack, this week only",
+   "menu_value": 1.5,
+   "cost": 0.55
+  },
+  "first_names": [ "Ada", "Albie", "Alma", "Amos", "Anya", "Arlo", "Astrid", "Barney", "Beatrix", "Bram", "Bryony", "Caspian", "Celia", "Clem", "Cora", "Cyrus", "Dahlia", "Della", "Dexter", "Dilys", "Effie", "Elias", "Elodie", "Esme", "Ezra", "Fern", "Finlay", "Flora", "Freya", "Gethin", "Greta", "Hattie", "Hector", "Hugo", "Ida", "Idris", "Iris", "Ivo", "Jago", "Juno", "Kit", "Lachlan", "Leonie", "Lorcan", "Lottie", "Mabel", "Magnus", "Mina", "Nell", "Ned", "Odette", "Olive", "Orla", "Otis", "Pearl", "Percy", "Petra", "Quinn", "Rafe", "Rhoda", "Rory", "Rosa", "Rufus", "Sadie", "Saskia", "Silas", "Stella", "Tess", "Theo", "Una", "Vera", "Wilf", "Winnie", "Xander", "Yara", "Zadie" ]
  }
 }
