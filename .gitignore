@@ -6,5 +6,6 @@ data/*.db
 data/*.db-wal
 data/*.db-shm
 data/uploads/
+data/demo/
 .pytest_cache/
 .claude/

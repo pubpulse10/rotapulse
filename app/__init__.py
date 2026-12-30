@@ -7,7 +7,7 @@ import flask
 from flask_wtf import CSRFProtect
 from flask_wtf.csrf import CSRFError
 
-from app import config, db
+from app import config, db, demo
 from app.date_format import (LATE_START_MINUTES, format_uk_date, format_uk_datetime, format_uk_time,
                              variance_label)
 from app.leave import LEAVE_TYPE_LABELS, LEAVE_TYPE_SHORT
@@ -18,6 +18,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 def create_app():
     app = flask.Flask(__name__)
     config.apply(app)
+    # The sales demo's locks, label and switched-off pages. Nothing in live.
+    # First, so its checks run ahead of every other before_request.
+    demo.install(app, config)
 
     # Behind Waitress + a reverse proxy: trust exactly one proxy hop for the
     # client IP and scheme, so the rate limiter keys on the real remote

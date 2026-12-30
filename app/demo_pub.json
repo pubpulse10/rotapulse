@@ -1,0 +1,1152 @@
+{
+ "_note": "Everything here is invented. pubpulse-hub holds the original; other repos carry an identical copy. After a change, update PUB_FILE_SHA256 in app/demo.py everywhere.",
+ "pub": {
+  "id": 1,
+  "name": "The Pulse & Profit",
+  "address": "1 Example Street, Marketon",
+  "postcode": "ZZ99 9ZZ",
+  "phone": "01632 960100"
+ },
+ "owner": {
+  "first_name": "Alex",
+  "last_name": "Penrose",
+  "email": "alex@example.com"
+ },
+ "staff": [
+  {
+   "id": 1,
+   "name": "Morgan Ellery",
+   "role": "General Manager",
+   "hourly_rate": 18.5,
+   "level": "manager",
+   "email": "morgan@example.com",
+   "mobile": "07700 900100"
+  },
+  {
+   "id": 2,
+   "name": "Priya Vance",
+   "role": "Assistant Manager",
+   "hourly_rate": 16.0,
+   "level": "manager",
+   "email": "priya@example.com",
+   "mobile": "07700 900101"
+  },
+  {
+   "id": 3,
+   "name": "Tom Harcastle",
+   "role": "Bar Supervisor",
+   "hourly_rate": 15.0,
+   "level": "staff",
+   "email": "tom@example.com",
+   "mobile": "07700 900102"
+  },
+  {
+   "id": 4,
+   "name": "Sam Oakden",
+   "role": "Cellar & Bar",
+   "hourly_rate": 14.25,
+   "level": "staff",
+   "email": "sam@example.com",
+   "mobile": "07700 900103"
+  },
+  {
+   "id": 5,
+   "name": "Jess Adeyemi",
+   "role": "Bar Staff",
+   "hourly_rate": 13.75,
+   "level": "staff",
+   "email": "jess@example.com",
+   "mobile": "07700 900104"
+  },
+  {
+   "id": 6,
+   "name": "Callum Frost",
+   "role": "Bar Staff",
+   "hourly_rate": 13.75,
+   "level": "staff",
+   "email": "callum@example.com",
+   "mobile": "07700 900105"
+  },
+  {
+   "id": 7,
+   "name": "Ellie Marlow",
+   "role": "Bar Staff",
+   "hourly_rate": 12.25,
+   "level": "staff",
+   "email": "ellie@example.com",
+   "mobile": "07700 900106"
+  },
+  {
+   "id": 8,
+   "name": "Dan Winterbourne",
+   "role": "Chef",
+   "hourly_rate": 17.5,
+   "level": "staff",
+   "email": "dan@example.com",
+   "mobile": "07700 900107"
+  },
+  {
+   "id": 9,
+   "name": "Marta Lindqvist",
+   "role": "Kitchen Assistant",
+   "hourly_rate": 13.75,
+   "level": "staff",
+   "email": "marta@example.com",
+   "mobile": "07700 900108"
+  }
+ ],
+ "pricepulse": {
+  "weeks": 65,
+  "suppliers": [
+   {
+    "key": "hopwhistle",
+    "name": "Hopwhistle Ales",
+    "prefix": "HA",
+    "email": "hopwhistle@example.com"
+   },
+   {
+    "key": "cratewell",
+    "name": "Cratewell Wholesale",
+    "prefix": "CW",
+    "email": "cratewell@example.com"
+   },
+   {
+    "key": "larderby",
+    "name": "Larderby Foods",
+    "prefix": "LF",
+    "email": "larderby@example.com"
+   },
+   {
+    "key": "ledgerfield",
+    "name": "Ledgerfield Drinks",
+    "prefix": "LD",
+    "email": "ledgerfield@example.com"
+   }
+  ],
+  "products": [
+   {
+    "name": "House Bitter",
+    "supplier": "hopwhistle",
+    "qty": 2,
+    "when": "weekly",
+    "price": 98.0,
+    "change": {
+     "price": 102.0,
+     "from_week": -30
+    },
+    "line": "House Bitter 4.0% 9g Cask",
+    "format": "Cask",
+    "type": "Ale",
+    "size": 40915,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Amber Lager",
+    "supplier": "ledgerfield",
+    "qty": 3,
+    "when": "weekly",
+    "price": 142.0,
+    "change": {
+     "price": 151.0,
+     "from_week": -1
+    },
+    "line": "Amber Lager 4.2% 11g Keg",
+    "type": "Lager",
+    "format": "Keg",
+    "size": 50,
+    "unit": "l",
+    "pack": 1
+   },
+   {
+    "name": "Premium Lager",
+    "supplier": "ledgerfield",
+    "qty": 1,
+    "when": "weekly",
+    "price": 168.0,
+    "change": {
+     "price": 174.0,
+     "from_week": -26
+    },
+    "line": "Premium Lager 5.0% 11g Keg",
+    "type": "Lager",
+    "format": "Keg",
+    "size": 50,
+    "unit": "l",
+    "pack": 1
+   },
+   {
+    "name": "Stout",
+    "supplier": "ledgerfield",
+    "qty": 2,
+    "when": "even",
+    "price": 164.0,
+    "change": {
+     "price": 171.5,
+     "from_week": -8
+    },
+    "line": "Stout 4.2% 11g Keg",
+    "type": "Stout",
+    "format": "Keg",
+    "size": 50,
+    "unit": "l",
+    "pack": 1
+   },
+   {
+    "name": "Dry Cider",
+    "supplier": "ledgerfield",
+    "qty": 1,
+    "when": "weekly",
+    "price": 131.0,
+    "change": {
+     "price": 135.0,
+     "from_week": -20
+    },
+    "line": "Dry Cider 4.5% 11g Keg",
+    "type": "Cider",
+    "format": "Keg",
+    "size": 50,
+    "unit": "l",
+    "pack": 1
+   },
+   {
+    "name": "Salted Crisps",
+    "supplier": "larderby",
+    "qty": 3,
+    "when": "even",
+    "price": 18.6,
+    "change": {
+     "price": 19.8,
+     "from_week": -14
+    },
+    "line": "Salted Crisps 32x40g",
+    "format": "Box",
+    "type": "Snacks & Food",
+    "size": 40,
+    "unit": "g",
+    "pack": 32
+   },
+   {
+    "name": "Dry Roasted Peanuts",
+    "supplier": "larderby",
+    "qty": 1,
+    "when": "even",
+    "price": 14.9,
+    "change": null,
+    "line": "Dry Roasted Peanuts 24x50g",
+    "format": "Card",
+    "type": "Snacks & Food",
+    "size": 50,
+    "unit": "g",
+    "pack": 24
+   }
+  ],
+  "guest_ales": {
+   "supplier": "hopwhistle",
+   "qty": 1,
+   "price": 105.0,
+   "change": {
+    "price": 109.0,
+    "from_week": -26
+   },
+   "rotation": [
+    "Invoice Amber 4.2% 9g Cask",
+    "Ledger Gold 4.0% 9g Cask",
+    "Tally Stout 4.8% 9g Cask",
+    "Rota Rye 4.6% 9g Cask",
+    "Checklist Pale 3.9% 9g Cask",
+    "Margin Call Mild 3.7% 9g Cask"
+   ]
+  },
+  "two_supplier_products": [
+   {
+    "name": "London Dry Gin",
+    "line": "London Dry Gin 70cl",
+    "qty": 3,
+    "ledgerfield": 15.6,
+    "ledgerfield_change": null,
+    "cratewell": 17.1,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Spirits",
+    "size": 700,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Vodka",
+    "line": "Vodka 70cl",
+    "qty": 3,
+    "ledgerfield": 15.9,
+    "ledgerfield_change": {
+     "price": 16.8,
+     "from_week": -10
+    },
+    "cratewell": 14.7,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Spirits",
+    "size": 700,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Spiced Rum",
+    "line": "Spiced Rum 70cl",
+    "qty": 2,
+    "ledgerfield": 17.8,
+    "ledgerfield_change": null,
+    "cratewell": 16.4,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Spirits",
+    "size": 700,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Blended Whisky",
+    "line": "Blended Whisky 70cl",
+    "qty": 1,
+    "ledgerfield": 16.9,
+    "ledgerfield_change": null,
+    "cratewell": 18.2,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Spirits",
+    "size": 700,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Coffee Liqueur",
+    "line": "Coffee Liqueur 70cl",
+    "qty": 1,
+    "ledgerfield": 17.5,
+    "ledgerfield_change": null,
+    "cratewell": 15.95,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Liqueurs & Shots",
+    "size": 700,
+    "unit": "ml",
+    "pack": 1
+   },
+   {
+    "name": "Tonic Water",
+    "line": "Tonic Water 24x200ml",
+    "qty": 4,
+    "ledgerfield": 12.4,
+    "ledgerfield_change": {
+     "price": 13.6,
+     "from_week": -6
+    },
+    "cratewell": 11.2,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Mixers",
+    "size": 200,
+    "unit": "ml",
+    "pack": 24
+   },
+   {
+    "name": "Cola",
+    "line": "Cola 24x330ml",
+    "qty": 3,
+    "ledgerfield": 13.8,
+    "ledgerfield_change": null,
+    "cratewell": 15.1,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Soft Drinks",
+    "size": 330,
+    "unit": "ml",
+    "pack": 24
+   },
+   {
+    "name": "Pinot Grigio",
+    "line": "Pinot Grigio 6x750ml",
+    "qty": 3,
+    "ledgerfield": 33.0,
+    "ledgerfield_change": null,
+    "cratewell": 29.4,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Wine",
+    "size": 750,
+    "unit": "ml",
+    "pack": 6
+   },
+   {
+    "name": "Merlot",
+    "line": "Merlot 6x750ml",
+    "qty": 2,
+    "ledgerfield": 29.7,
+    "ledgerfield_change": null,
+    "cratewell": 32.4,
+    "cratewell_change": null,
+    "format": "Bottle",
+    "type": "Wine",
+    "size": 750,
+    "unit": "ml",
+    "pack": 6
+   },
+   {
+    "name": "Prosecco",
+    "line": "Prosecco 6x750ml",
+    "qty": 2,
+    "ledgerfield": 41.4,
+    "ledgerfield_change": null,
+    "cratewell": 37.8,
+    "cratewell_change": {
+     "price": 39.9,
+     "from_week": -3
+    },
+    "format": "Bottle",
+    "type": "Wine",
+    "size": 750,
+    "unit": "ml",
+    "pack": 6
+   }
+  ],
+  "food": [
+   {
+    "name": "Thick Cut Chips",
+    "line": "Thick Cut Chips case",
+    "supplier": "larderby",
+    "qty": 6,
+    "when": "weekly",
+    "price": 11.8,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Beef Burgers",
+    "line": "Beef Burgers 6oz case",
+    "supplier": "larderby",
+    "qty": 2,
+    "when": "weekly",
+    "price": 36.8,
+    "change": {
+     "price": 38.5,
+     "from_week": -18
+    },
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Battered Cod Fillets",
+    "line": "Battered Cod Fillets case",
+    "supplier": "larderby",
+    "qty": 3,
+    "when": "weekly",
+    "price": 49.0,
+    "change": {
+     "price": 52.0,
+     "from_week": -22
+    },
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Chicken Breast",
+    "line": "Chicken Breast case",
+    "supplier": "larderby",
+    "qty": 4,
+    "when": "weekly",
+    "price": 30.2,
+    "change": {
+     "price": 31.5,
+     "from_week": -27
+    },
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Rump Steak",
+    "line": "Rump Steak 8oz case",
+    "supplier": "larderby",
+    "qty": 2,
+    "when": "weekly",
+    "price": 78.0,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Beef Roasting Joint",
+    "line": "Beef Roasting Joint",
+    "supplier": "larderby",
+    "qty": 2,
+    "when": "weekly",
+    "price": 58.0,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Brioche Buns",
+    "line": "Brioche Buns case",
+    "supplier": "larderby",
+    "qty": 2,
+    "when": "weekly",
+    "price": 14.2,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Garden Peas",
+    "line": "Garden Peas bag",
+    "supplier": "larderby",
+    "qty": 1,
+    "when": "weekly",
+    "price": 10.4,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Mature Cheddar",
+    "line": "Mature Cheddar block",
+    "supplier": "larderby",
+    "qty": 1,
+    "when": "weekly",
+    "price": 33.0,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   },
+   {
+    "name": "Seasonal Veg Box",
+    "line": "Seasonal Veg Box",
+    "supplier": "larderby",
+    "qty": 3,
+    "when": "weekly",
+    "price": 24.0,
+    "change": null,
+    "format": "Other",
+    "type": null,
+    "size": null,
+    "unit": null,
+    "pack": 1,
+    "food": true
+   }
+  ],
+  "advisor": {
+   "lager_target_gp": 58,
+   "lager_wastage": 5,
+   "amber_lager_pint": 4.9
+  },
+  "sample_invoice": {
+   "House Bitter": 106.0
+  }
+ },
+ "rotapulse": {
+  "weeks_back": 13,
+  "weeks_ahead": 2,
+  "target_staff_cost_percent": 32,
+  "latitude": 52.6286,
+  "longitude": 1.2923,
+  "predicted_turnover_this_week": 10400,
+  "actual_turnover_last_week": 10150,
+  "pattern": {
+   "mon": [
+    {"staff": 1, "from": 10, "to": 18},
+    {"staff": 3, "from": 17, "to": 23}
+   ],
+   "tue": [
+    {"staff": 4, "from": 10, "to": 17},
+    {"staff": 5, "from": 17, "to": 23}
+   ],
+   "wed": [
+    {"staff": 1, "from": 10, "to": 18},
+    {"staff": 8, "from": 11, "to": 20},
+    {"staff": 3, "from": 17, "to": 23}
+   ],
+   "thu": [
+    {"staff": 4, "from": 10, "to": 17},
+    {"staff": 8, "from": 11, "to": 20},
+    {"staff": 2, "from": 16, "to": 23},
+    {"staff": 6, "from": 18, "to": 23}
+   ],
+   "fri": [
+    {"staff": 1, "from": 10, "to": 18},
+    {"staff": 8, "from": 12, "to": 21},
+    {"staff": 9, "from": 16, "to": 21},
+    {"staff": 2, "from": 16, "to": 24},
+    {"staff": 5, "from": 18, "to": 24},
+    {"staff": 7, "from": 18, "to": 24}
+   ],
+   "sat": [
+    {"staff": 4, "from": 10, "to": 18},
+    {"staff": 8, "from": 12, "to": 21},
+    {"staff": 9, "from": 12, "to": 21},
+    {"staff": 2, "from": 16, "to": 24},
+    {"staff": 3, "from": 16, "to": 24},
+    {"staff": 6, "from": 18, "to": 24},
+    {"staff": 7, "from": 18, "to": 24}
+   ],
+   "sun": [
+    {"staff": 1, "from": 10, "to": 18},
+    {"staff": 8, "from": 10, "to": 18},
+    {"staff": 9, "from": 11, "to": 17},
+    {"staff": 5, "from": 12, "to": 20},
+    {"staff": 3, "from": 16, "to": 22}
+   ]
+  },
+  "leave": {
+   "staff": 6,
+   "week": 3,
+   "from": "thu",
+   "to": "sat"
+  },
+  "swap": {
+   "from": 5,
+   "to": 6,
+   "week": 1,
+   "day": "fri"
+  },
+  "open_shift": {
+   "role": "Bar Staff",
+   "week": 1,
+   "day": "sat",
+   "from": 18,
+   "to": 24
+  }
+ },
+ "taskpulse": {
+  "weeks": 12,
+  "lists": [
+   {
+    "name": "Opening",
+    "expected": "10:00",
+    "tasks": [
+     "Check cellar temperature",
+     "Check fridge temperatures",
+     "Clean and restock bar",
+     "Check toilets",
+     "Float in till",
+     "Put out A-boards",
+     "Check for allergens update",
+     "Unlock fire exits"
+    ],
+    "weekly": [
+     {
+      "task": "Line cleaning",
+      "day": "mon"
+     }
+    ],
+    "paused": [
+     "Put up sunshades"
+    ]
+   },
+   {
+    "name": "Closing",
+    "expected": "23:00",
+    "tasks": [
+     "Clean drip trays",
+     "Empty glass washer",
+     "Cash up",
+     "Check toilets",
+     "Clear outside tables",
+     "Lock fire exits",
+     "Switch off gas",
+     "Set alarm"
+    ],
+    "weekly": [],
+    "paused": []
+   }
+  ],
+  "yesterday": {
+   "list": "Closing",
+   "not_done": "Clear outside tables",
+   "reason": "Heavy rain, will do first thing",
+   "note": "Bottle fridge 2 running warm at 8C. Engineer booked for 2pm."
+  }
+ },
+ "diarypulse": {
+  "repeat_weeks_back": 4,
+  "repeat_weeks_ahead": 8,
+  "repeats": [
+   {
+    "kind": "regular",
+    "type": "Stock delivery",
+    "title": "Deliveries",
+    "day": "tue",
+    "time": null
+   },
+   {
+    "kind": "pub_event",
+    "type": "Quiz night",
+    "title": "Quiz night",
+    "day": "thu",
+    "time": "20:00"
+   }
+  ],
+  "reminder": {
+   "title": "Fridge engineer",
+   "time": "14:00"
+  },
+  "callback": {
+   "customer": {
+    "name": "Harriet Quill",
+    "phone": "07700 900120",
+    "email": "harriet@example.com"
+   },
+   "type": "Reception",
+   "title": "Harriet Quill: wedding reception",
+   "guests": 80,
+   "note": "Wedding reception enquiry, 80 guests"
+  },
+  "band": {
+   "title": "Live band: The Overdue Invoices",
+   "type": "Live band",
+   "day": "sat",
+   "time": "21:00"
+  },
+  "bookings": [
+   {
+    "customer": {
+     "name": "Rowan Tuckwell",
+     "phone": "07700 900121",
+     "email": "rowan@example.com"
+    },
+    "type": "Birthday",
+    "next": "sun",
+    "segment": "afternoon",
+    "guests": 35,
+    "note": "Buffet",
+    "price": 525,
+    "paid": 150,
+    "method": "card"
+   },
+   {
+    "customer": {
+     "name": "Imogen Sale",
+     "phone": "07700 900122",
+     "email": "imogen@example.com"
+    },
+    "type": "Anniversary",
+    "week": 2,
+    "day": "fri",
+    "segment": "evening",
+    "guests": 50,
+    "note": "Buffet",
+    "price": 800,
+    "paid": 800,
+    "method": "bank transfer"
+   }
+  ],
+  "web_enquiry": {
+   "customer": {
+    "name": "Marketon Traders' Group",
+    "phone": "01632 960120",
+    "email": "traders@example.com"
+   },
+   "type": "Meeting",
+   "week": 3,
+   "day": "wed",
+   "segment": "morning",
+   "guests": 14
+  },
+  "important_date": {
+   "title": "Insurance renewal",
+   "type": "Insurance renewal",
+   "week": 6
+  },
+  "past": [
+   {
+    "weeks_ago": 2,
+    "day": "sat",
+    "segment": "evening",
+    "customer": {
+     "name": "Beatrix Fenwold",
+     "phone": "07700 900130",
+     "email": "beatrix@example.com"
+    },
+    "type": "Birthday",
+    "guests": 40,
+    "price": 600,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 4,
+    "day": "fri",
+    "segment": "evening",
+    "customer": {
+     "name": "Edwin Farrowby",
+     "phone": "07700 900131",
+     "email": "edwin@example.com"
+    },
+    "type": "Anniversary",
+    "guests": 30,
+    "price": 480,
+    "method": "bank transfer"
+   },
+   {
+    "weeks_ago": 6,
+    "day": "wed",
+    "segment": "morning",
+    "customer": {
+     "name": "Nora Pettiver",
+     "phone": "07700 900132",
+     "email": "nora@example.com"
+    },
+    "type": "Meeting",
+    "guests": 12,
+    "price": 90,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 8,
+    "day": "sun",
+    "segment": "afternoon",
+    "customer": {
+     "name": "Callista Wrenfield",
+     "phone": "07700 900133",
+     "email": "callista@example.com"
+    },
+    "type": "Birthday",
+    "guests": 25,
+    "price": 375,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 10,
+    "day": "thu",
+    "segment": "afternoon",
+    "customer": {
+     "name": "Desmond Quarrie",
+     "phone": "07700 900134",
+     "email": "desmond@example.com"
+    },
+    "type": "Wake",
+    "guests": 45,
+    "price": 540,
+    "method": "bank transfer"
+   },
+   {
+    "weeks_ago": 12,
+    "day": "sat",
+    "segment": "evening",
+    "customer": {
+     "name": "Tabitha Lowmoor",
+     "phone": "07700 900135",
+     "email": "tabitha@example.com"
+    },
+    "type": "Reception",
+    "guests": 70,
+    "price": 1190,
+    "method": "bank transfer"
+   },
+   {
+    "weeks_ago": 14,
+    "day": "fri",
+    "segment": "evening",
+    "customer": {
+     "name": "Giles Abernook",
+     "phone": "07700 900136",
+     "email": "giles@example.com"
+    },
+    "type": "Birthday",
+    "guests": 50,
+    "price": 750,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 16,
+    "day": "tue",
+    "segment": "afternoon",
+    "customer": {
+     "name": "Ottilie Marshgate",
+     "phone": "07700 900137",
+     "email": "ottilie@example.com"
+    },
+    "type": "Wake",
+    "guests": 35,
+    "price": 420,
+    "method": "cash"
+   },
+   {
+    "weeks_ago": 18,
+    "day": "sat",
+    "segment": "evening",
+    "customer": {
+     "name": "Ruben Castlemere",
+     "phone": "07700 900138",
+     "email": "ruben@example.com"
+    },
+    "type": "Anniversary",
+    "guests": 60,
+    "price": 960,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 20,
+    "day": "sun",
+    "segment": "afternoon",
+    "customer": {
+     "name": "Fergus Dunmallow",
+     "phone": "07700 900139",
+     "email": "fergus@example.com"
+    },
+    "type": "Birthday",
+    "guests": 20,
+    "price": 300,
+    "method": "cash"
+   },
+   {
+    "weeks_ago": 22,
+    "day": "wed",
+    "segment": "morning",
+    "customer": {
+     "name": "Posy Thornwick",
+     "phone": "07700 900140",
+     "email": "posy@example.com"
+    },
+    "type": "Meeting",
+    "guests": 16,
+    "price": 120,
+    "method": "card"
+   },
+   {
+    "weeks_ago": 25,
+    "day": "fri",
+    "segment": "evening",
+    "customer": {
+     "name": "Hamish Ravenscar",
+     "phone": "07700 900141",
+     "email": "hamish@example.com"
+    },
+    "type": "Reception",
+    "guests": 65,
+    "price": 1105,
+    "method": "bank transfer"
+   }
+  ]
+ },
+ "barpulse": {
+  "cocktail": {
+   "copy_of": "espresso-martini",
+   "name": "The Pulse Espresso Martini",
+   "glass": "coupe",
+   "price": 9.5,
+   "lines": [
+    ["vodka", 50],
+    ["coffee-liqueur", 25],
+    ["espresso", 25],
+    ["sugar-syrup", 10]
+   ],
+   "steps": [
+    "Chill a coupe glass",
+    "Fill shaker with ice",
+    "Add 50ml vodka and 25ml coffee liqueur",
+    "Add 25ml espresso and 10ml sugar syrup",
+    "Shake hard for 10 seconds",
+    "Double strain into the chilled glass",
+    "Garnish with 3 coffee beans"
+   ],
+   "garnishes": [
+    "coffee-beans"
+   ]
+  },
+  "links": {
+   "vodka": "Vodka",
+   "coffee-liqueur": "Coffee Liqueur"
+  },
+  "made_in_house": [
+   {
+    "ingredient": "espresso",
+    "pence": 30,
+    "ml": 25
+   },
+   {
+    "ingredient": "sugar-syrup",
+    "pence": 5,
+    "ml": 10
+   }
+  ]
+ },
+ "perkpulse": {
+  "weeks": 13,
+  "members": 240,
+  "nearly_there": 6,
+  "visits_needed": 10,
+  "day_share": {
+   "mon": 5,
+   "tue": 6,
+   "wed": 8,
+   "thu": 13,
+   "fri": 22,
+   "sat": 27,
+   "sun": 19
+  },
+  "reward": {
+   "name": "Free drink",
+   "menu_value": 4.9,
+   "cost": 1.2
+  },
+  "welcome": {
+   "name": "Free soft drink",
+   "menu_value": 2.5,
+   "cost": 0.3
+  },
+  "gift": {
+   "name": "Free bar snack, this week only",
+   "menu_value": 1.5,
+   "cost": 0.55
+  },
+  "first_names": [ "Ada", "Albie", "Alma", "Amos", "Anya", "Arlo", "Astrid", "Barney", "Beatrix", "Bram", "Bryony", "Caspian", "Celia", "Clem", "Cora", "Cyrus", "Dahlia", "Della", "Dexter", "Dilys", "Effie", "Elias", "Elodie", "Esme", "Ezra", "Fern", "Finlay", "Flora", "Freya", "Gethin", "Greta", "Hattie", "Hector", "Hugo", "Ida", "Idris", "Iris", "Ivo", "Jago", "Juno", "Kit", "Lachlan", "Leonie", "Lorcan", "Lottie", "Mabel", "Magnus", "Mina", "Nell", "Ned", "Odette", "Olive", "Orla", "Otis", "Pearl", "Percy", "Petra", "Quinn", "Rafe", "Rhoda", "Rory", "Rosa", "Rufus", "Sadie", "Saskia", "Silas", "Stella", "Tess", "Theo", "Una", "Vera", "Wilf", "Winnie", "Xander", "Yara", "Zadie" ]
+ },
+ "hrpulse": {
+  "roles": {
+   "General Manager": ["personal_licence", "challenge25"],
+   "Assistant Manager": ["personal_licence", "challenge25"],
+   "Bar Supervisor": ["personal_licence", "challenge25", "allergen_training"],
+   "Cellar & Bar": ["challenge25", "allergen_training"],
+   "Bar Staff": ["challenge25", "allergen_training"],
+   "Chef": ["food_hygiene", "allergen_training"],
+   "Kitchen Assistant": ["food_hygiene", "allergen_training"]
+  },
+  "people": [
+   {
+    "staff": 1,
+    "months": 74,
+    "age": 41,
+    "ni": "QQ 12 34 51 A",
+    "emergency": ["Rowan Ellery", "Partner", "07700 900200"]
+   },
+   {
+    "staff": 2,
+    "months": 50,
+    "age": 34,
+    "ni": "QQ 12 34 52 B",
+    "emergency": ["Asha Vance", "Sister", "07700 900201"]
+   },
+   {
+    "staff": 3,
+    "months": 38,
+    "age": 29,
+    "ni": "QQ 12 34 53 C",
+    "emergency": ["Linda Harcastle", "Mother", "07700 900202"]
+   },
+   {
+    "staff": 4,
+    "months": 29,
+    "age": 46,
+    "ni": "QQ 12 34 54 D",
+    "emergency": ["Robin Oakden", "Partner", "07700 900203"]
+   },
+   {
+    "staff": 5,
+    "months": 20,
+    "age": 24,
+    "ni": "QQ 12 34 55 A",
+    "emergency": ["Tola Adeyemi", "Brother", "07700 900204"]
+   },
+   {
+    "staff": 6,
+    "months": 7,
+    "age": 22,
+    "ni": "QQ 12 34 56 C",
+    "emergency": ["Helen Frost", "Mother", "07700 900205"]
+   },
+   {
+    "staff": 7,
+    "months": 5,
+    "age": 19,
+    "ni": "QQ 12 34 57 B",
+    "emergency": ["Peter Marlow", "Father", "07700 900206"]
+   },
+   {
+    "staff": 8,
+    "months": 44,
+    "age": 37,
+    "ni": "QQ 12 34 58 D",
+    "emergency": ["Kim Winterbourne", "Partner", "07700 900207"]
+   },
+   {
+    "staff": 9,
+    "months": 15,
+    "age": 52,
+    "ni": "QQ 12 34 59 A",
+    "emergency": ["Nils Lindqvist", "Husband", "07700 900208"]
+   }
+  ],
+  "contract_not_signed": 6,
+  "review_due": {
+   "staff": 7,
+   "month": 5,
+   "in_days": 10
+  },
+  "expiring": {
+   "staff": 8,
+   "document": "food_hygiene",
+   "in_days": 21
+  },
+  "policies": [
+   ["handbook", "Staff handbook"],
+   ["harassment_policy", "Harassment policy"],
+   ["privacy_notice", "Staff privacy notice"]
+  ],
+  "allergen_policy": {
+   "name": "Allergen Policy",
+   "sent_days_ago": 12,
+   "not_read": [6, 7]
+  },
+  "company_documents": [
+   ["insurance", "Employers' liability insurance", 210],
+   ["premises_licence", "Premises licence", 320],
+   ["risk_assessment", "Bar and cellar risk assessment", 250],
+   ["dps_designation", "Designated premises supervisor", null]
+  ],
+  "holiday": [
+   [1, 160, 5],
+   [2, 135, 4],
+   [3, 120, 5],
+   [4, 185, 3],
+   [5, 150, 4],
+   [6, 110, 2],
+   [8, 128, 5],
+   [9, 170, 3]
+  ]
+ }
+}

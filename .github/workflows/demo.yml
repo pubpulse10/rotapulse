@@ -1,0 +1,60 @@
+# The sales demo of RotaPulse (app/demo.py): does it still load, and is it up to date?
+#
+# check   Runs on every push. Loads the fictional pub into a throwaway database
+#         and walks the screens, so a change that would break the demo shows up
+#         here first. GitHub emails whoever pushed.
+# update  Overnight only, and only when this app changed in the last day. Never
+#         on push: a release restarts the demo, which could be mid-pitch.
+#
+# SETUP - one repository secret, RENDER_DEMO_DEPLOY_HOOK: the deploy hook of the
+# DEMO service, in the demo's own Render workspace. Never a live service's hook.
+# Scheduled runs only happen once this file is on the main branch.
+
+name: Demo
+
+on:
+  push:
+  schedule:
+    - cron: "31 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt pytest
+      - run: mkdir -p data && python -m pytest -q tests/test_demo.py
+        env:
+          SECRET_KEY: test-only
+          INTERNAL_API_SECRET: test-only
+
+  update:
+    needs: check
+    if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - name: Update the demo if this app changed in the last day
+        env:
+          HOOK: ${{ secrets.RENDER_DEMO_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$(git log --since='26 hours ago' --format=%h)" ]; then
+            echo "Nothing changed: demo left alone."; exit 0
+          fi
+          if [ -z "$HOOK" ]; then
+            echo "::error::RENDER_DEMO_DEPLOY_HOOK is not set, so the demo was not updated."; exit 1
+          fi
+          curl -fsS --max-time 60 -o /dev/null "$HOOK"
+          echo "Demo update started."

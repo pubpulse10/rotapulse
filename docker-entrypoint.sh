@@ -9,6 +9,13 @@
 #    streams every WAL change up to R2 for as long as the app is alive.
 set -e
 
+# The sales demo (app/demo.py): no backups, nothing restored, nothing streamed.
+# Its data is loaded afresh on every start. DEMO_MODE is never set in live.
+if [ "$DEMO_MODE" = "1" ]; then
+  echo "[entrypoint] Demo mode: starting without Litestream."
+  exec waitress-serve --host=0.0.0.0 --port=5053 wsgi:app
+fi
+
 DB_PATH=/app/data/rotapulse.db
 
 echo "[entrypoint] Restoring $DB_PATH from replica if needed..."
